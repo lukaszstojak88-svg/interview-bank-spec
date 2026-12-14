@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Language switcher: plain links to the current address with ?lang=, works without JavaScript.
+       The active language is marked with aria-current and a hidden text label, not only by colour. */-->
+<nav th:fragment="switcher" class="lang-switcher" th:attr="aria-label=#{lang.switcher.label}">
+    <ul>
+        <li>
+            <a class="lang-link" th:href="${langUrlPl}" lang="pl" hreflang="pl"
+               th:attrappend="aria-current=${uiLang == 'pl'} ? 'true'">
+                <span aria-hidden="true" th:text="#{lang.pl}">PL</span>
+                <span class="visually-hidden" th:text="#{lang.pl.name}">polski</span>
+                <span class="visually-hidden" th:if="${uiLang == 'pl'}" th:text="#{lang.current}">(wybrany)</span>
+            </a>
+        </li>
+        <li>
+            <a class="lang-link" th:href="${langUrlEn}" lang="en" hreflang="en"
+               th:attrappend="aria-current=${uiLang == 'en'} ? 'true'">
+                <span aria-hidden="true" th:text="#{lang.en}">EN</span>
+                <span class="visually-hidden" th:text="#{lang.en.name}">angielski</span>
+                <span class="visually-hidden" th:if="${uiLang == 'en'}" th:text="#{lang.current}">(wybrany)</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

@@ -17,9 +17,6 @@ spring:
     fallback-to-system-locale: false
   thymeleaf:
     cache: true
-  mvc:
-    problemdetails:
-      enabled: true
 
 springdoc:
   api-docs:

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Summary of form errors; usage: th:replace="~{fragments/form-errors :: summary('form')}" */-->
+<div th:fragment="summary(formName)" th:if="${#fields.hasErrors('${__${formName}__}.*')}"
+     class="flash flash-error" role="alert">
+    <span class="flash-title" th:text="#{form.errors.title}">Popraw zaznaczone pola</span>
+    <span th:each="error : ${#fields.globalErrors('${__${formName}__}')}" th:text="${error}">Błąd</span>
+</div>
+
+<!--/* Error under one field; usage: th:replace="~{fragments/form-errors :: field('form', 'text')}" */-->
+<p th:fragment="field(formName, fieldName)" th:if="${#fields.hasErrors('${__${formName}__}.__${fieldName}__')}"
+   class="field-error" th:id="${fieldName} + '-error'"
+   th:text="${#strings.listJoin(#fields.errors('${__${formName}__}.__${fieldName}__'), ' ')}">Błąd pola</p>
+</body>
+</html>

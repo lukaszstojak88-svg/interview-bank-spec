@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--/* Shared layout. Pages use:
+  <html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'categories')}"> */-->
+<html th:fragment="layout(title, content, active)" th:lang="${uiLang}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">InterviewBank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<a class="skip-link" href="#content" th:text="#{nav.skip-to-content}">Przejdź do treści</a>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" th:text="#{app.name}">InterviewBank</span>
+    </a>
+    <div class="header-right">
+        <nav class="main-nav" th:attr="aria-label=#{nav.label}">
+            <ul>
+                <li><a class="nav-link" th:href="@{/}" th:attrappend="aria-current=${active == 'categories'} ? 'page'"
+                       th:text="#{nav.categories}">Kategorie</a></li>
+                <li><a class="nav-link" th:href="@{/questions}" th:attrappend="aria-current=${active == 'questions'} ? 'page'"
+                       th:text="#{nav.questions}">Pytania</a></li>
+                <li><a class="nav-link" th:href="@{/draw}" th:attrappend="aria-current=${active == 'draw'} ? 'page'"
+                       th:text="#{nav.draw}">Losowanie</a></li>
+                <li><a class="nav-link" th:href="@{/practice}" th:attrappend="aria-current=${active == 'practice'} ? 'page'"
+                       th:text="#{nav.practice}">Trening</a></li>
+            </ul>
+        </nav>
+        <div th:replace="~{fragments/lang-switcher :: switcher}"></div>
+    </div>
+</header>
+<main id="content" class="page" th:replace="${content}">
+</main>
+</body>
+</html>

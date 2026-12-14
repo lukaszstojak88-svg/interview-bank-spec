@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Difficulty is shown as text, colour only supports it (FR-034). */-->
+<span th:fragment="difficulty(level)"
+      th:class="${'badge badge-' + #strings.toLowerCase(level)}"
+      th:text="#{${'difficulty.' + level}}">Średnie</span>
+
+<span th:fragment="category(name)" class="badge" th:text="${name}">Java</span>
+
+<span th:fragment="language(code)" class="badge badge-lang" th:text="${code}"
+      th:title="#{${'language.' + code}}">PL</span>
+
+<span th:fragment="inactive" class="badge badge-inactive" th:text="#{question.status.inactive}">Wycofane</span>
+</body>
+</html>
