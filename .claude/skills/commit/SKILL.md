@@ -38,6 +38,8 @@ Make one focused commit whose message a reviewer understands at a glance.
 
 ## PR descriptions
 
+Publish committed work with the `push-pr` skill (tests → push → PR); never push untested work.
+
 Same rules: concise, no AI attribution. Structure:
 
 ```
