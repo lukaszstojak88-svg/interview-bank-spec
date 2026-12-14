@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank pytań</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BEA}a:hover{color:#1E3A8A}
+</style>
+
+</head>
+<body>
+
+
+<div style="min-height:900px;background:#F5F7FA;font-family:Inter,system-ui,sans-serif;color:#0F172A">
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 40px;background:#FFFFFF;border-bottom:1px solid #E2E8F0">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:28px;height:28px;border-radius:8px;background:#2F5BEA"></div>
+<span style="font-size:18px;font-weight:700;color:#0F172A">InterviewBank</span>
+</div>
+<nav style="display:flex;flex-wrap:wrap;gap:6px">
+<a href="01-kategorie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Kategorie</a>
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#EAF0FF;color:#1E3A8A">Pytania</a>
+<a href="03-losowanie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Losowanie</a>
+<a href="04-trening-pytanie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Trening</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:32px 40px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:28px;font-weight:700">Bank pytań</h1>
+<p style="margin:0;font-size:15px;color:#475569">142 pytania. Rozwiń pytanie, aby zobaczyć kryteria oceny.</p>
+</div>
+<button type="button" style="min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#2F5BEA;color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit">+ Dodaj pytanie ręcznie</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;padding:16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px">
+<div style="flex:1 1 180px;display:flex;flex-direction:column;gap:6px">
+<label for="f-kat" style="font-size:13px;font-weight:600;color:#334155">Kategoria</label>
+<select id="f-kat" style="min-height:44px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;font-family:inherit;background:#FFFFFF;color:#0F172A"><option>Wszystkie</option><option>Java</option><option>Spring</option><option>SQL / PostgreSQL</option></select>
+</div>
+<div style="flex:1 1 160px;display:flex;flex-direction:column;gap:6px">
+<label for="f-tr" style="font-size:13px;font-weight:600;color:#334155">Trudność</label>
+<select id="f-tr" style="min-height:44px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;font-family:inherit;background:#FFFFFF;color:#0F172A"><option>Wszystkie</option><option>Łatwe</option><option>Średnie</option><option>Trudne</option></select>
+</div>
+<div style="flex:2 1 260px;display:flex;flex-direction:column;gap:6px">
+<label for="f-szukaj" style="font-size:13px;font-weight:600;color:#334155">Szukaj w treści</label>
+<input id="f-szukaj" type="text" placeholder="np. transakcje, indeks, proxy" style="min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;font-family:inherit;color:#0F172A">
+</div>
+</div>
+<section style="display:flex;flex-direction:column;gap:10px">
+<article style="display:flex;flex-direction:column;gap:16px;background:#FFFFFF;border:1px solid #2F5BEA;border-radius:14px;padding:20px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">Java</span>
+<span style="padding:4px 10px;border-radius:999px;background:#6D8FF0;color:#0F172A;font-size:12px;font-weight:600">Średnie</span>
+<span style="font-size:12px;color:#475569">4 min · wygenerowane przez AI</span>
+</div>
+<h2 style="margin:0;font-size:17px;font-weight:600;line-height:1.4">Czym różni się HashMap od ConcurrentHashMap i kiedy użyjesz każdej z nich?</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.04em">Dobra odpowiedź zawiera</h3>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#0F172A">
+<li>brak blokady całej mapy, współbieżny dostęp przez CAS i blokady na koszykach</li>
+<li>brak kluczy i wartości null w ConcurrentHashMap</li>
+<li>słabo spójne iteratory</li>
+</ul>
+</div>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.04em">Red flagi</h3>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#0F172A">
+<li>uważa HashMap za bezpieczną wątkowo</li>
+<li>myli ConcurrentHashMap z Hashtable</li>
+</ul>
+</div>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.04em">Pytania pogłębiające</h3>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#0F172A">
+<li>Jak działa computeIfAbsent w środowisku wielowątkowym?</li>
+</ul>
+</div>
+</div>
+</article>
+
+<article style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 20px">
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">Spring</span>
+<h2 style="flex:1 1 360px;margin:0;font-size:15px;font-weight:500;line-height:1.4">Jak zachowa się @Transactional przy wywołaniu metody z tej samej klasy?</h2>
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#1E3A8A;color:#FFFFFF;font-size:12px;font-weight:600">Trudne</span>
+<span style="flex:0 0 auto;font-size:12px;color:#475569">5 min · AI</span>
+</article>
+
+<article style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 20px">
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">SQL / PostgreSQL</span>
+<h2 style="flex:1 1 360px;margin:0;font-size:15px;font-weight:500;line-height:1.4">Kiedy planer zapytań nie użyje indeksu B-tree mimo jego istnienia?</h2>
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#1E3A8A;color:#FFFFFF;font-size:12px;font-weight:600">Trudne</span>
+<span style="flex:0 0 auto;font-size:12px;color:#475569">5 min · AI</span>
+</article>
+
+<article style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 20px">
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">JPA / Hibernate</span>
+<h2 style="flex:1 1 360px;margin:0;font-size:15px;font-weight:500;line-height:1.4">Na czym polega problem N+1 i jak go wykryć oraz rozwiązać?</h2>
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#6D8FF0;color:#0F172A;font-size:12px;font-weight:600">Średnie</span>
+<span style="flex:0 0 auto;font-size:12px;color:#475569">4 min · AI</span>
+</article>
+
+<article style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 20px">
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">Testowanie</span>
+<h2 style="flex:1 1 360px;margin:0;font-size:15px;font-weight:500;line-height:1.4">Czym różni się mock od stuba i spy w Mockito?</h2>
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#BFD0FA;color:#0F172A;font-size:12px;font-weight:600">Łatwe</span>
+<span style="flex:0 0 auto;font-size:12px;color:#475569">3 min · ręcznie</span>
+</article>
+
+<article style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 20px">
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">Architektura</span>
+<h2 style="flex:1 1 360px;margin:0;font-size:15px;font-weight:500;line-height:1.4">Kiedy wybierzesz komunikację asynchroniczną zamiast synchronicznego REST?</h2>
+<span style="flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#6D8FF0;color:#0F172A;font-size:12px;font-weight:600">Średnie</span>
+<span style="flex:0 0 auto;font-size:12px;color:#475569">4 min · AI</span>
+</article>
+
+</section>
+<nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:#475569">
+<span>Strona 1 z 29 · 5 pytań na stronie</span>
+<div style="display:flex;gap:6px">
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;background:#2F5BEA;color:#FFFFFF;font-weight:600;text-decoration:none">1</a>
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;text-decoration:none">2</a>
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;text-decoration:none">3</a>
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;text-decoration:none">Następna →</a>
+</div>
+</nav>
+</main>
+</div>
+
+</body>
+</html>
