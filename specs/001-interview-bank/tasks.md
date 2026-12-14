@@ -77,9 +77,9 @@ description: "Lista zadań implementacyjnych: Interview Bank"
 
 ### Limity wywołań i blokada „w toku”
 
-- [ ] T024 Utwórz `src/main/java/com/interviewbank/common/ratelimit/{RateLimitProperties,RateLimitService,RateLimitFilter}.java`: dwa kubełki Bucket4j na IP (generowanie, ocena) w `Caffeine` z maks. rozmiarem i `expireAfterAccess`; filtr obejmuje tylko ścieżki zarejestrowane jako `GENERATE` lub `EVALUATE` (REST i MVC); REST → 429 `ProblemDetail` + `Retry-After`; MVC → powrót do formularza z komunikatem i czasem oczekiwania; IP z `getRemoteAddr()`, `X-Forwarded-For` tylko po włączeniu (FR-038, research.md §6)
-- [ ] T025 [P] Utwórz `src/main/java/com/interviewbank/common/concurrency/InFlightGuard.java`: serwerowa blokada „w toku” na klucz (IP + operacja + zasób); drugie równoczesne żądanie → `ConflictException` (REST 409, MVC komunikat „operacja w toku”) (research.md D9, FR-012)
-- [ ] T026 [P] Testy `src/test/java/com/interviewbank/common/ratelimit/RateLimitServiceTest.java` (osobne limity 3 i 10, odnowienie po minucie na sztucznym zegarze) i `src/test/java/com/interviewbank/common/concurrency/InFlightGuardTest.java`
+- [X] T024 Utwórz `src/main/java/com/interviewbank/common/ratelimit/{RateLimitProperties,RateLimitService,RateLimitFilter}.java`: dwa kubełki Bucket4j na IP (generowanie, ocena) w `Caffeine` z maks. rozmiarem i `expireAfterAccess`; filtr obejmuje tylko ścieżki zarejestrowane jako `GENERATE` lub `EVALUATE` (REST i MVC); REST → 429 `ProblemDetail` + `Retry-After`; MVC → powrót do formularza z komunikatem i czasem oczekiwania; IP z `getRemoteAddr()`, `X-Forwarded-For` tylko po włączeniu (FR-038, research.md §6)
+- [X] T025 [P] Utwórz `src/main/java/com/interviewbank/common/concurrency/InFlightGuard.java`: serwerowa blokada „w toku” na klucz (IP + operacja + zasób); drugie równoczesne żądanie → `ConflictException` (REST 409, MVC komunikat „operacja w toku”) (research.md D9, FR-012)
+- [X] T026 [P] Testy `src/test/java/com/interviewbank/common/ratelimit/RateLimitServiceTest.java` (osobne limity 3 i 10, odnowienie po minucie na sztucznym zegarze) i `src/test/java/com/interviewbank/common/concurrency/InFlightGuardTest.java`
 
 **Checkpoint**: baza z kategoriami, dwujęzyczny layout, obsługa błędów, gateway AI za interfejsem, limity gotowe; historyjki mogą startować
 
