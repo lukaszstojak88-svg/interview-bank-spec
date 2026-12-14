@@ -1,12 +1,12 @@
 package com.interviewbank.common.web;
 
-import com.interviewbank.claude.ClaudeApiException;
-import com.interviewbank.claude.ClaudeResponseInvalidException;
-import com.interviewbank.claude.ClaudeUnavailableException;
-import com.interviewbank.common.error.ApplicationException;
-import com.interviewbank.common.error.ConflictException;
-import com.interviewbank.common.error.NotFoundException;
-import com.interviewbank.common.error.UnprocessableException;
+import com.interviewbank.claude.exception.ClaudeApiException;
+import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
+import com.interviewbank.claude.exception.ClaudeUnavailableException;
+import com.interviewbank.common.exception.ApplicationException;
+import com.interviewbank.common.exception.ConflictException;
+import com.interviewbank.common.exception.NotFoundException;
+import com.interviewbank.common.exception.UnprocessableException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;

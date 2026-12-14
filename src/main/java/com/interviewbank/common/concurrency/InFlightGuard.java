@@ -1,6 +1,6 @@
 package com.interviewbank.common.concurrency;
 
-import com.interviewbank.common.error.ConflictException;
+import com.interviewbank.common.exception.ConflictException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;

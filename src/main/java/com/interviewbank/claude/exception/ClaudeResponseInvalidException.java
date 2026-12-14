@@ -1,6 +1,6 @@
-package com.interviewbank.claude;
+package com.interviewbank.claude.exception;
 
-import com.interviewbank.common.error.ApplicationException;
+import com.interviewbank.common.exception.ApplicationException;
 
 /** The model answered, but the response did not parse or validate after the allowed retries (HTTP 502). */
 public class ClaudeResponseInvalidException extends ApplicationException {

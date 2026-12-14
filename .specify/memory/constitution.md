@@ -25,6 +25,9 @@ is fixed at its cause or raised with the user.
 Code is organized in layers (web, service, persistence) and packaged by feature. Exactly one
 module knows the Anthropic SDK; the rest of the application depends on an interface it exposes.
 Database entities MUST NOT leave the service layer; the web layer and API exchange DTOs only.
+Within a feature (and in shared code), classes are grouped into subpackages by topic; a package
+MUST NOT become a flat mix of unrelated concerns. Exceptions live in an `exception` subpackage of
+the feature that owns them (e.g. `claude.exception`, `common.exception`).
 
 ### V. Deterministic Logic Stays in Code
 Any decisive value, in particular the numeric training score, MUST be computed by application
@@ -70,4 +73,4 @@ backward-incompatible way, MINOR for adding a principle or materially expanding 
 for clarifications and wording. Every plan and review MUST check compliance with these principles;
 any justified deviation MUST be documented and approved by the user.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.2.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-15

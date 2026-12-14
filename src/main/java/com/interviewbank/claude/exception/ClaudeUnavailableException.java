@@ -1,6 +1,6 @@
-package com.interviewbank.claude;
+package com.interviewbank.claude.exception;
 
-import com.interviewbank.common.error.ApplicationException;
+import com.interviewbank.common.exception.ApplicationException;
 
 /** AI is not available: no API key, timeout, connection error, or upstream 429/5xx after retries (HTTP 503). */
 public class ClaudeUnavailableException extends ApplicationException {

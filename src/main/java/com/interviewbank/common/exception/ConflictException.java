@@ -1,4 +1,4 @@
-package com.interviewbank.common.error;
+package com.interviewbank.common.exception;
 
 /** Duplicate, state conflict or an operation already in progress (HTTP 409). */
 public class ConflictException extends ApplicationException {

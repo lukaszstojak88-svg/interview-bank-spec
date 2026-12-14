@@ -1,4 +1,4 @@
-package com.interviewbank.claude;
+package com.interviewbank.claude.prompt;
 
 import java.io.IOException;
 import java.io.InputStream;

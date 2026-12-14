@@ -1,4 +1,4 @@
-package com.interviewbank.common.error;
+package com.interviewbank.common.exception;
 
 /** A valid request that cannot be carried out, e.g. a draw on an empty bank (HTTP 422). */
 public class UnprocessableException extends ApplicationException {

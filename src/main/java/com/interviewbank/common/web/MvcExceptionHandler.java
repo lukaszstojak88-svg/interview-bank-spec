@@ -1,10 +1,10 @@
 package com.interviewbank.common.web;
 
-import com.interviewbank.claude.ClaudeApiException;
-import com.interviewbank.claude.ClaudeResponseInvalidException;
-import com.interviewbank.claude.ClaudeUnavailableException;
-import com.interviewbank.common.error.ApplicationException;
-import com.interviewbank.common.error.NotFoundException;
+import com.interviewbank.claude.exception.ClaudeApiException;
+import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
+import com.interviewbank.claude.exception.ClaudeUnavailableException;
+import com.interviewbank.common.exception.ApplicationException;
+import com.interviewbank.common.exception.NotFoundException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;

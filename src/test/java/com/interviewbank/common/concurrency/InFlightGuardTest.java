@@ -3,7 +3,7 @@ package com.interviewbank.common.concurrency;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.interviewbank.common.error.ConflictException;
+import com.interviewbank.common.exception.ConflictException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
