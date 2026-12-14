@@ -1,4 +1,4 @@
-package com.interviewbank.common.error;
+package com.interviewbank.common.exception;
 
 /** A category, question, set or session does not exist (HTTP 404). */
 public class NotFoundException extends ApplicationException {

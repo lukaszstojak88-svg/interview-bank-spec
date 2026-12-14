@@ -1,4 +1,4 @@
-package com.interviewbank.common.error;
+package com.interviewbank.common.exception;
 
 /**
  * Base class for domain errors. The message is a key in {@code messages*.properties}, resolved in the

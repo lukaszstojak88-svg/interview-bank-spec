@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.stubbing.Scenario;
+import com.interviewbank.claude.exception.ClaudeApiException;
+import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
+import com.interviewbank.claude.exception.ClaudeUnavailableException;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
