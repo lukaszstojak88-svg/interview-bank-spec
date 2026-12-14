@@ -1,10 +1,13 @@
 ---
 name: "push-pr"
-description: "Publish committed work: run ./mvnw verify, push only if every test passes, then open (or report) the GitHub pull request. Use after committing a task or phase, and when the user types /push-pr."
+description: "Publish committed work: run ./mvnw verify, push only if every test passes, then open (or report) the GitHub pull request. Only when the user explicitly asks (e.g. types /push-pr); never on your own."
 argument-hint: "[base branch, default main]"
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
+
+> **Run only on the user's explicit request** (`/push-pr` or a direct ask to push / open a PR).
+> Never start it on your own, not even after a finished task or phase: commit locally and tell the user it is ready to publish.
 
 # Push and open a PR
 
