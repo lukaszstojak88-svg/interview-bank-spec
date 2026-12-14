@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: interview-bank
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/interview_bank}
+    username: ${DB_USER:interview_bank}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  thymeleaf:
+    cache: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+app:
+  claude:
+    model: ${CLAUDE_MODEL:claude-sonnet-5-5}
+    max-tokens: 4096
+    temperature-generate: 0.8
+    temperature-evaluate: 0.0
+    timeout: 60s
+    max-retries: 2
+    max-validation-retries: 1
+  rate-limit:
+    generate-per-minute: 3
+    evaluate-per-minute: 10
+    trust-forwarded-for: false
+  scoring:
+    covered: 1.0
+    partial: 0.5
+    missing: 0.0
+    red-flag-penalty: 15
+  practice:
+    retention-days: 90

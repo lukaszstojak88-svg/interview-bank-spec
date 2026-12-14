@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: interview_bank
+      POSTGRES_USER: interview_bank
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-interview_bank}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interview_bank -d interview_bank"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/interview_bank
+      DB_USER: interview_bank
+      DB_PASSWORD: ${DB_PASSWORD:-interview_bank}
+      # Taken from the host environment, never stored in a file
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-5-5}
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:
