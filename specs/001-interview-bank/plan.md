@@ -42,7 +42,7 @@ PostgreSQL + Liquibase; jeden moduł (`claude`) izoluje SDK Anthropic za interfe
 | I. Spec źródłem prawdy | PASS | Rozbieżności `project_spec/` ↔ spec.md wypisane w [research.md §3](research.md) (D1–D20); niepotwierdzone założenia A3–A6 oznaczone jawnie (A1, A2 rozstrzygnięte) |
 | II. Bramki zatwierdzeń | PASS | Zmiany schematu, API, zależności (Caffeine, Awaitility, JaCoCo) zatwierdzone przez użytkownika 2026-12-14. Druga runda (2026-12-14): język losowania i podmiany, `PUT`/`DELETE /api/categories/{slug}`, ekrany kategorii i przełącznik języka w nagłówku (dodatek do makiet) zatwierdzone przez użytkownika; brak nowych zależności (i18n z Spring). Trzecia runda (2026-12-14): `question.time_minutes not null` (schemat, changeset 001), zmiana języka pytania spoza zestawów (API), przycisk „Trenuj na tym zestawie” na `/sets/{id}` (kontrakt MVC) zatwierdzone przez użytkownika (D15–D19) |
 | III. Test-first, realna infrastruktura | PASS | Plan zgodny z `test.md`: Testcontainers PostgreSQL, stub/WireMock dla AI, testy `live` tylko ręcznie, brak H2 |
-| IV. Architektura warstwowa, pakiety wg funkcji | PASS | Pakiety funkcjonalne; SDK tylko w `claude/`; encje nie wychodzą poza serwisy |
+| IV. Architektura warstwowa, pakiety wg funkcji (v1.2.0) | PASS | Pakiety funkcjonalne z podpakietami tematycznymi, wyjątki w `exception/`; SDK tylko w `claude/`; encje nie wychodzą poza serwisy. Poprawka 1.1.0 → 1.2.0 zatwierdzona przez użytkownika 2026-12-15 |
 | V. Logika deterministyczna w kodzie | PASS | `ScoringPolicy` w kodzie; dane użytkownika w znacznikach XML; walidacja odpowiedzi modelu |
 | VI. Tylko migracje | PASS | Liquibase; żaden changeset nie jest jeszcze zatwierdzony, więc zmiany Δ trafiają do `001`/`004` |
 | VII. Bezpieczeństwo | PASS | Brak sekretów w repo/logach, walidacja wejść, `th:text`; CSRF: znane ograniczenie w README (brak Spring Security) |
@@ -73,6 +73,7 @@ Dokumenty projektowe (źródło szczegółów, nie kopiowane): `.claude/.project
 ### Source Code (repository root)
 
 Pojedynczy projekt Maven (`interview-bank`), pakiety według funkcji; wewnątrz funkcji warstwy `web` (kontrolery MVC/REST, DTO), `service`, `persistence`.
+W obrębie funkcji klasy grupowane tematycznie w podpakiety; wyjątki w podpakiecie `exception` (konstytucja IV, 1.2.0).
 Pakiet bazowy `com.interviewbank` (potwierdzony przez użytkownika 2026-12-14).
 
 ```text
@@ -84,8 +85,8 @@ src/main/java/com/interviewbank/
 ├── question/        # pytania: CRUD, edycja/wycofanie/przywracanie, ContentHasher, generowanie (QuestionGenerationService)
 ├── draw/            # losowanie (DrawStrategy), zestawy, podmiana, eksport (Markdown/JSON)
 ├── practice/        # sesje, odpowiedzi, pominięcie, ScoringPolicy, podsumowanie, zadanie retencji
-├── claude/          # ClaudeGateway, ClaudeGatewayImpl, ClaudeProperties, PromptTemplates, wyjątki (jedyny pakiet z SDK)
-└── common/          # ProblemDetail handler, rate limit (filtr + Bucket4j/Caffeine), blokada „w toku", i18n (LocaleResolver, przełącznik), konfiguracja
+├── claude/          # ClaudeGateway, ClaudeGatewayImpl, ClaudeProperties, ClaudeRequest; prompt/ (PromptTemplates), exception/ (wyjątki); jedyny pakiet z SDK
+└── common/          # exception/ (wyjątki domenowe), web/ (ProblemDetail handler, layout), ratelimit/ (filtr + Bucket4j/Caffeine), concurrency/ (blokada „w toku"), i18n/ (LocaleResolver, przełącznik)
 src/main/resources/
 ├── application.yml
 ├── messages.properties, messages_en.properties   # teksty interfejsu PL (bazowe) i EN
