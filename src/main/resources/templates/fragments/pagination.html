@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Pagination; page numbers in text are 1-based. prevUrl/nextUrl are null when there is no such page. */-->
+<nav th:fragment="pagination(pageNumber, totalPages, prevUrl, nextUrl)" th:if="${totalPages > 1}"
+     class="pagination" th:attr="aria-label=#{pagination.label}">
+    <span th:text="#{pagination.page(${pageNumber + 1}, ${totalPages})}">Strona 1 z 3</span>
+    <span class="btn-row">
+        <a th:if="${prevUrl != null}" class="btn" th:href="${prevUrl}" rel="prev" th:text="#{pagination.previous}">Poprzednia</a>
+        <a th:if="${nextUrl != null}" class="btn" th:href="${nextUrl}" rel="next" th:text="#{pagination.next}">Następna</a>
+    </span>
+</nav>
+</body>
+</html>

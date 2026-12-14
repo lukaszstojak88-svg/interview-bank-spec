@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trening: ocena odpowiedzi</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BEA}a:hover{color:#1E3A8A}
+</style>
+
+</head>
+<body>
+
+
+<div style="min-height:900px;background:#F5F7FA;font-family:Inter,system-ui,sans-serif;color:#0F172A">
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 40px;background:#FFFFFF;border-bottom:1px solid #E2E8F0">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:28px;height:28px;border-radius:8px;background:#2F5BEA"></div>
+<span style="font-size:18px;font-weight:700;color:#0F172A">InterviewBank</span>
+</div>
+<nav style="display:flex;flex-wrap:wrap;gap:6px">
+<a href="01-kategorie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Kategorie</a>
+<a href="02-bank-pytan.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Pytania</a>
+<a href="03-losowanie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:#334155">Losowanie</a>
+<a href="04-trening-pytanie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#EAF0FF;color:#1E3A8A">Trening</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:32px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14px;color:#475569">
+<span style="font-weight:600;color:#0F172A">Pytanie 3 z 8 · ocena</span>
+<span>Sesja #7</span>
+</div>
+<div style="height:8px;border-radius:4px;background:#E2E8F0;overflow:hidden">
+<div style="width:37.5%;height:100%;background:#2F5BEA"></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:24px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="padding:4px 10px;border-radius:999px;background:#EAF0FF;color:#1E3A8A;font-size:12px;font-weight:600">Spring</span>
+<span style="padding:4px 10px;border-radius:999px;background:#1E3A8A;color:#FFFFFF;font-size:12px;font-weight:600">Trudne</span>
+</div>
+<h1 style="margin:0;font-size:20px;font-weight:700;line-height:1.4">Jak zachowa się @Transactional przy wywołaniu metody z tej samej klasy?</h1>
+<p style="margin:0;padding:14px;border-radius:10px;background:#F5F7FA;font-size:14px;line-height:1.6;color:#334155">Adnotacja działa przez proxy Springa, więc wywołanie this.metoda() omija proxy i transakcja nie zostanie rozpoczęta. Można to obejść przez wydzielenie metody do osobnego beana albo wstrzyknięcie samego siebie.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:24px">
+<h2 style="margin:0;font-size:17px;font-weight:600">Kryteria odpowiedzi</h2>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+
+<li style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px;padding:14px 0;border-top:1px solid #E2E8F0">
+<span style="flex:0 0 112px;display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:999px;background:#1E3A8A;color:#FFFFFF;border:1px solid #1E3A8A;font-size:12px;font-weight:700">✓ Pokryte</span>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600">Działanie przez proxy AOP</span>
+<span style="font-size:14px;line-height:1.5;color:#475569">Poprawnie wskazano, że transakcją zarządza proxy.</span>
+</div>
+</li>
+
+<li style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px;padding:14px 0;border-top:1px solid #E2E8F0">
+<span style="flex:0 0 112px;display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:999px;background:#1E3A8A;color:#FFFFFF;border:1px solid #1E3A8A;font-size:12px;font-weight:700">✓ Pokryte</span>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600">Self-invocation omija proxy</span>
+<span style="font-size:14px;line-height:1.5;color:#475569">Poprawnie: wywołanie this.metoda() nie przechodzi przez proxy.</span>
+</div>
+</li>
+
+<li style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px;padding:14px 0;border-top:1px solid #E2E8F0">
+<span style="flex:0 0 112px;display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:999px;background:#BFD0FA;color:#0F172A;border:1px solid #6D8FF0;font-size:12px;font-weight:700">◐ Częściowo</span>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600">Obejścia problemu</span>
+<span style="font-size:14px;line-height:1.5;color:#475569">Wspomniano osobny bean i self-injection. Brakuje AspectJ (tryb aspectj zamiast proxy).</span>
+</div>
+</li>
+
+<li style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px;padding:14px 0;border-top:1px solid #E2E8F0">
+<span style="flex:0 0 112px;display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:999px;background:#FFFFFF;color:#334155;border:1px solid #94A3B8;font-size:12px;font-weight:700">✕ Brak</span>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600">Wpływ na rollback i propagację</span>
+<span style="font-size:14px;line-height:1.5;color:#475569">Brak odniesienia do tego, jak to zmienia zachowanie rollbacku.</span>
+</div>
+</li>
+
+</ul>
+<div style="display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:10px;background:#EAF0FF;color:#1E3A8A">
+<span style="font-size:13px;font-weight:700">Komentarz</span>
+<span style="font-size:14px;line-height:1.6">Dobra podstawa: rozumiesz mechanizm proxy i problem self-invocation. Dopowiedz AspectJ jako alternatywę oraz skutki dla rollbacku i propagacji transakcji.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:#334155">
+<span style="font-weight:600">Red flagi</span>
+<span>Nie wykryto.</span>
+</div>
+</div>
+</section>
+<aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:28px 20px">
+<span style="font-size:13px;font-weight:600;color:#475569">Wynik</span>
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:56px;font-weight:700;line-height:1;color:#1E3A8A">63</span><span style="font-size:18px;color:#475569">/ 100</span></div>
+<span style="font-size:13px;color:#475569;text-align:center">2 pokryte, 1 częściowo, 1 brak</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:20px">
+<a href="04-trening-pytanie.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:#2F5BEA;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none">Następne pytanie →</a>
+<a href="04-trening-pytanie.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid #CBD5E1;color:#334155;font-size:14px;font-weight:600;text-decoration:none">Spróbuj ponownie</a>
+<a href="06-trening-podsumowanie.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;text-decoration:none">Zakończ i zobacz podsumowanie</a>
+</div>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#475569">Wynik liczy aplikacja z ocen kryteriów. Claude ocenia tylko pokrycie punktów i nie podaje liczby.</p>
+</aside>
+</main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Messages after Post/Redirect/Get. role=status announces them to screen readers. */-->
+<div th:fragment="messages" th:if="${flashMessages != null and !flashMessages.isEmpty()}" class="flash-list" role="status">
+    <div th:each="message : ${flashMessages}" th:class="${message.cssClass()}">
+        <span class="flash-title" th:switch="${message.level().name()}">
+            <th:block th:case="'SUCCESS'" th:text="#{flash.success}">Gotowe</th:block>
+            <th:block th:case="'WARNING'" th:text="#{flash.warning}">Uwaga</th:block>
+            <th:block th:case="*" th:text="#{flash.error}">Błąd</th:block>
+        </span>
+        <span th:text="${message.text()}">Treść komunikatu</span>
+    </div>
+</div>
+</body>
+</html>

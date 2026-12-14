@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'none')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{error.500.title} + ' · ' + #{app.title.suffix}">Coś poszło nie tak</title>
+</head>
+<body>
+<main id="content" class="page error-page">
+    <div class="page-head-text">
+        <h1 class="page-title" th:text="#{error.500.title}">Coś poszło nie tak</h1>
+        <p class="page-lead" th:text="${errorText != null} ? ${errorText} : #{error.500.text}">
+            Wystąpił nieoczekiwany błąd.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/}" th:text="#{error.page.home}">Wróć do kategorii</a>
+</main>
+</body>
+</html>

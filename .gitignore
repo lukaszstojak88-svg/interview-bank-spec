@@ -1,0 +1,26 @@
+# Build
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets and local env
+.env
+.env.*
+
+# Local session notes
+session-logs/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

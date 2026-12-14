@@ -1,0 +1,11 @@
+.git/
+.idea/
+.claude/
+.specify/
+specs/
+session-logs/
+target/
+*.log
+.env*
+Dockerfile*
+.dockerignore
