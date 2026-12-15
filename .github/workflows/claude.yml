@@ -1,0 +1,56 @@
+name: Claude
+
+# "@claude" in a PR review, a review comment or a PR comment: Claude fixes the comments on the PR branch,
+# runs ./mvnw verify, pushes one commit and replies in each thread. Only users with write access can trigger it;
+# pull requests from forks are skipped (action defaults). Comment and review events always run this file from
+# the default branch.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same toolchain as ci.yml; Docker for Testcontainers is available on ubuntu-latest.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          settings: '{"includeCoAuthoredBy": false}'
+          claude_args: |
+            --allowedTools "Bash(./mvnw:*)"
+            --max-turns 60
+            --append-system-prompt "Project rules for work on a pull request of Interview Bank:
+            1. Address every comment of the review or thread that mentioned you, on the PR branch. Never push to main and never merge.
+            2. Follow .specify/memory/constitution.md. A new dependency, a database schema change, a public API change or a deviation from the approved mockups needs the user's approval: do not implement it; reply in the thread with the options and ask. If a comment is unclear or you think it is unjustified, reply with your reasoning instead of changing code.
+            3. Before pushing run ./mvnw -B -ntp verify. If it fails, do not push; reply with the failing tests and the likely cause. Never skip, disable or weaken tests.
+            4. Make one commit per run. Write the message as in .claude/skills/commit/SKILL.md: Conventional Commits, English, subject of at most 72 characters, no AI attribution (no Co-Authored-By, no 'Generated with').
+            5. Reply in each thread in the language of its comment: what changed and in which commit, or why nothing changed. Keep replies short."
