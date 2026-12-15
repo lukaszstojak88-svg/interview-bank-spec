@@ -21,6 +21,7 @@ import com.interviewbank.question.Difficulty;
 import com.interviewbank.question.service.generation.GeneratedQuestion;
 import com.interviewbank.question.service.generation.GeneratedQuestions;
 import jakarta.servlet.http.Cookie;
+import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -187,6 +188,24 @@ class QuestionGenerationApiIT extends AbstractPostgresIT {
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(429));
+        assertThat(gateway.requests()).hasSize(3);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/categories/java/questions/generate;x=1",
+            "/api/categories/java/questions/gener%61te",
+            "/api/categories/j%61va/questions/generate"})
+    void limitCannotBeBypassedWithPathParametersOrEncoding(String path) throws Exception {
+        Client client = TestClients.newClient();
+        for (int i = 1; i <= 3; i++) {
+            gateway.enqueue(OPERATION, response(question("Pytanie numer %d o Javę?".formatted(i), Difficulty.EASY)));
+            mockMvc.perform(request("java", BODY.formatted(1, "")).with(client)).andExpect(status().isCreated());
+        }
+
+        mockMvc.perform(post(URI.create(path)).contentType(MediaType.APPLICATION_JSON).content(BODY.formatted(1, ""))
+                        .with(client))
+                .andExpect(status().isTooManyRequests());
         assertThat(gateway.requests()).hasSize(3);
     }
 

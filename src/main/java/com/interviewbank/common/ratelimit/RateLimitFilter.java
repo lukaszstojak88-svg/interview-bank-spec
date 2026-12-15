@@ -24,6 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.support.SessionFlashMapManager;
+import org.springframework.web.util.UrlPathHelper;
 
 /**
  * Applies the per-IP AI limits to the POST paths that call the AI (REST and MVC); every other path passes
@@ -128,8 +129,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
     }
 
+    /**
+     * The path as Spring MVC matches it: decoded and without {@code ;} parameters, so {@code generate;x=1} or
+     * {@code gener%61te} cannot reach a limited controller past this filter.
+     */
     private static String path(HttpServletRequest request) {
-        return request.getRequestURI().substring(request.getContextPath().length());
+        return UrlPathHelper.defaultInstance.getPathWithinApplication(request);
     }
 
     /** Escapes a message text for a JSON string literal. */
