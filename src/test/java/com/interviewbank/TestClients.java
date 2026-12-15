@@ -18,6 +18,8 @@ public final class TestClients {
     /** A new client with an address no other test uses; reuse the returned value to stay the same client. */
     public static Client newClient() {
         int n = NEXT.incrementAndGet();
+        // Made-up private addresses 10.77.x.y, one per client: x = n / 250 and y = n % 250 + 1 (1-250), so every
+        // n gives a different, valid IPv4 address (250 clients per x). 10.77 is arbitrary; only uniqueness matters.
         return new Client("10.77." + (n / 250) + "." + (n % 250 + 1));
     }
 
