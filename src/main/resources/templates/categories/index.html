@@ -52,7 +52,89 @@
 
             <nav th:replace="~{fragments/pagination :: pagination(${page.page()}, ${page.totalPages()}, ${prevUrl}, ${nextUrl})}"></nav>
         </section>
-        <!--/* Generation form (US2) goes here: <aside class="col-side" id="generate">. */-->
+        <aside class="col-side card panel" id="generate" aria-labelledby="generate-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="generate-title" th:text="#{generate.title}">Generuj pytania</h2>
+                <p class="muted" th:text="#{generate.lead}">Claude dopisze nowe pytania do wybranej kategorii. Duplikaty są pomijane.</p>
+            </div>
+
+            <div th:replace="~{fragments/flash :: form-messages}"></div>
+
+            <p th:if="${allCategories.isEmpty()}" class="field-hint" th:text="#{generate.no-categories}">
+                Najpierw dodaj kategorię.</p>
+
+            <form th:unless="${allCategories.isEmpty()}" class="form" method="post" th:action="@{/categories/generate}"
+                  th:object="${generateForm}" data-submit-lock>
+                <div th:replace="~{fragments/form-errors :: summary}"></div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+                    <label for="category" th:text="#{generate.field.category}">Kategoria</label>
+                    <select th:field="*{category}"
+                            th:attrappend="aria-invalid=${#fields.hasErrors('category')} ? 'true',aria-describedby=${#fields.hasErrors('category')} ? 'category-error'">
+                        <option th:each="option : ${allCategories}" th:value="${option.slug()}"
+                                th:text="${option.name()}">Spring</option>
+                    </select>
+                    <p th:replace="~{fragments/form-errors :: field('category')}"></p>
+                </div>
+
+                <div class="form-row">
+                    <div class="field" th:classappend="${#fields.hasErrors('count')} ? 'has-error'">
+                        <label for="count" th:text="#{generate.field.count}">Liczba pytań</label>
+                        <input type="number" th:field="*{count}" min="1" max="20" required
+                               th:attrappend="aria-invalid=${#fields.hasErrors('count')} ? 'true',aria-describedby=${#fields.hasErrors('count')} ? 'count-error'">
+                        <p th:replace="~{fragments/form-errors :: field('count')}"></p>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('seniority')} ? 'has-error'">
+                        <label for="seniority" th:text="#{generate.field.seniority}">Seniority</label>
+                        <select th:field="*{seniority}"
+                                th:attrappend="aria-invalid=${#fields.hasErrors('seniority')} ? 'true',aria-describedby=${#fields.hasErrors('seniority')} ? 'seniority-error'">
+                            <option th:each="level : ${seniorities}" th:value="${level}"
+                                    th:text="#{${'seniority.' + level}}">Mid</option>
+                        </select>
+                        <p th:replace="~{fragments/form-errors :: field('seniority')}"></p>
+                    </div>
+                </div>
+
+                <fieldset th:classappend="${#fields.hasErrors('difficulty')} ? 'has-error'"
+                          th:attrappend="aria-describedby=${#fields.hasErrors('difficulty')} ? 'difficulty-error'">
+                    <legend th:text="#{generate.field.difficulty}">Trudność</legend>
+                    <div class="choice-group">
+                        <th:block th:each="level : ${generationDifficulties}">
+                            <input type="radio" class="choice-input" th:field="*{difficulty}" th:value="${level}">
+                            <label class="choice" th:for="${#ids.prev('difficulty')}"
+                                   th:text="#{${'difficulty.' + level}}">Mieszane</label>
+                        </th:block>
+                    </div>
+                    <p th:replace="~{fragments/form-errors :: field('difficulty')}"></p>
+                </fieldset>
+
+                <div class="field" th:classappend="${#fields.hasErrors('language')} ? 'has-error'">
+                    <label for="language" th:text="#{generate.field.language}">Język pytań</label>
+                    <select th:field="*{language}"
+                            th:attrappend="aria-invalid=${#fields.hasErrors('language')} ? 'true',aria-describedby=${#fields.hasErrors('language')} ? 'language-error'">
+                        <option th:each="lang : ${languages}" th:value="${lang}"
+                                th:text="#{${'language.' + lang}}">polski</option>
+                    </select>
+                    <p th:replace="~{fragments/form-errors :: field('language')}"></p>
+                </div>
+
+                <p class="field-hint" id="generate-hint" th:text="#{generate.hint.duration}">
+                    Generowanie może potrwać kilkanaście sekund.</p>
+                <button type="submit" class="btn btn-primary btn-large" aria-describedby="generate-hint"
+                        th:attr="data-busy-text=#{generate.busy}" th:text="#{generate.submit}">Generuj pytania</button>
+            </form>
+
+            <div th:if="${generation != null}" class="flash" role="status">
+                <span class="flash-title" th:text="#{generate.summary.title(${generation.categoryName()})}">Gotowe: kategoria Spring</span>
+                <ul class="summary-list">
+                    <li th:text="#{generate.summary.requested(${generation.requested()})}">Zamówiono: 10</li>
+                    <li th:text="#{generate.summary.added(${generation.added()})}">Dodano: 9</li>
+                    <li th:text="#{generate.summary.duplicates(${generation.skippedDuplicates()})}">Pominięto jako duplikaty: 1</li>
+                    <li th:text="#{generate.summary.rejected(${generation.rejected()})}">Odrzucono jako niepoprawne: 0</li>
+                </ul>
+                <span th:text="#{generate.summary.duration(${generation.seconds()})}">Generowanie trwało 14 s.</span>
+            </div>
+        </aside>
     </div>
 </main>
 </body>

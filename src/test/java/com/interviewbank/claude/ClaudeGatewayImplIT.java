@@ -16,12 +16,16 @@ import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import com.interviewbank.claude.exception.ClaudeApiException;
 import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
 import com.interviewbank.claude.exception.ClaudeUnavailableException;
+import com.interviewbank.question.Difficulty;
+import com.interviewbank.question.service.generation.GeneratedQuestion;
+import com.interviewbank.question.service.generation.GeneratedQuestions;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,6 +82,21 @@ class ClaudeGatewayImplIT {
                 .withRequestBody(matchingJsonPath("$.max_tokens", equalTo("512")))
                 .withRequestBody(containing("system rules"))
                 .withRequestBody(containing(PROMPT_SECRET)));
+    }
+
+    @Test
+    void generatedQuestionsUseTheirSchemaAndParseMissingListsAsNull() {
+        stubText("{\"questions\":[{\"text\":\"Jak działa Garbage Collector?\",\"difficulty\":\"HARD\","
+                + "\"goodAnswerPoints\":[\"generacje\",\"pauzy\"],\"timeMinutes\":5}]}");
+
+        GeneratedQuestions result = gateway().completeJson(request(), GeneratedQuestions.class);
+
+        assertThat(result.questions()).containsExactly(new GeneratedQuestion("Jak działa Garbage Collector?",
+                Difficulty.HARD, List.of("generacje", "pauzy"), null, null, 5));
+        server.verify(1, postRequestedFor(urlEqualTo("/v1/messages"))
+                .withRequestBody(containing("goodAnswerPoints"))
+                .withRequestBody(containing("timeMinutes"))
+                .withRequestBody(containing("MEDIUM")));
     }
 
     @Test
@@ -177,7 +196,7 @@ class ClaudeGatewayImplIT {
     }
 
     private static ClaudeProperties properties(Duration timeout) {
-        return new ClaudeProperties("claude-test", 4096, 0.8, 0.0, timeout, 0, 1, server.baseUrl());
+        return new ClaudeProperties("claude-test", 4096, 8192, 0.8, 0.0, timeout, 0, 1, server.baseUrl());
     }
 
     private static ClaudeRequest request() {

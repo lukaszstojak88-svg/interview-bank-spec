@@ -12,5 +12,17 @@
         <span th:text="${message.text()}">Treść komunikatu</span>
     </div>
 </div>
+
+<!--/* Messages of an AI form (errors, "in progress", rate limit), rendered inside that form's panel. */-->
+<div th:fragment="form-messages" th:if="${formMessages != null and !formMessages.isEmpty()}" class="flash-list" role="alert">
+    <div th:each="message : ${formMessages}" th:class="${message.cssClass()}">
+        <span class="flash-title" th:switch="${message.level().name()}">
+            <th:block th:case="'SUCCESS'" th:text="#{flash.success}">Gotowe</th:block>
+            <th:block th:case="'WARNING'" th:text="#{flash.warning}">Uwaga</th:block>
+            <th:block th:case="*" th:text="#{flash.error}">Błąd</th:block>
+        </span>
+        <span th:text="${message.text()}">Treść komunikatu</span>
+    </div>
+</div>
 </body>
 </html>

@@ -9,12 +9,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Adds messages shown after a Post/Redirect/Get round trip ({@code fragments/flash.html}).
- * Texts are resolved in the language of the POST request.
+ * Texts are resolved in the language of the POST request. Page messages ({@link #ATTRIBUTE}) appear at the top of
+ * the page; form messages ({@link #FORM_ATTRIBUTE}) appear next to the form of an AI operation (generation,
+ * answer evaluation), where its errors, the "in progress" lock and the rate limit are reported.
  */
 @Component
 public class FlashMessages {
 
     public static final String ATTRIBUTE = "flashMessages";
+    public static final String FORM_ATTRIBUTE = "formMessages";
 
     public enum Level { SUCCESS, WARNING, ERROR }
 
@@ -36,15 +39,20 @@ public class FlashMessages {
     }
 
     public void success(RedirectAttributes attributes, String key, Object... args) {
-        add(attributes, Level.SUCCESS, key, args);
+        add(attributes, ATTRIBUTE, Level.SUCCESS, key, args);
     }
 
     public void warning(RedirectAttributes attributes, String key, Object... args) {
-        add(attributes, Level.WARNING, key, args);
+        add(attributes, ATTRIBUTE, Level.WARNING, key, args);
     }
 
     public void error(RedirectAttributes attributes, String key, Object... args) {
-        add(attributes, Level.ERROR, key, args);
+        add(attributes, ATTRIBUTE, Level.ERROR, key, args);
+    }
+
+    /** An error shown next to the form of an AI operation. */
+    public void formError(RedirectAttributes attributes, String key, Object... args) {
+        add(attributes, FORM_ATTRIBUTE, Level.ERROR, key, args);
     }
 
     public String text(String key, Object... args) {
@@ -52,11 +60,11 @@ public class FlashMessages {
     }
 
     @SuppressWarnings("unchecked")
-    private void add(RedirectAttributes attributes, Level level, String key, Object... args) {
-        List<FlashMessage> list = (List<FlashMessage>) attributes.getFlashAttributes().get(ATTRIBUTE);
+    private void add(RedirectAttributes attributes, String attribute, Level level, String key, Object... args) {
+        List<FlashMessage> list = (List<FlashMessage>) attributes.getFlashAttributes().get(attribute);
         if (list == null) {
             list = new ArrayList<>();
-            attributes.addFlashAttribute(ATTRIBUTE, list);
+            attributes.addFlashAttribute(attribute, list);
         }
         list.add(new FlashMessage(level, text(key, args)));
     }

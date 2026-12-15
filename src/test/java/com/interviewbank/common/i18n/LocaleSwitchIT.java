@@ -78,7 +78,12 @@ class LocaleSwitchIT extends AbstractPostgresIT {
         assertThat(attr(tags(html, "a", "hreflang=\"pl\"").getFirst(), "href"))
                 .isEqualTo("/test/lang-probe?category=java&page=2&lang=pl");
         assertThat(tags(html, "a", "hreflang=\"pl\"", "aria-current=\"true\"")).hasSize(1);
-        assertThat(html).as("switcher works without JavaScript").doesNotContain("<script");
+        int start = html.indexOf("<nav class=\"lang-switcher\"");
+        String switcher = html.substring(start, html.indexOf("</nav>", start));
+        assertThat(switcher).as("switcher works without JavaScript")
+                .doesNotContain("<script").doesNotContainPattern("\\son[a-z]+=");
+        // the only script of the layout is the optional submit-button lock of AI forms (FR-012), not the switcher
+        assertThat(tags(html, "script")).allSatisfy(tag -> assertThat(tag).contains("/js/submit-lock.js"));
     }
 
     @Test

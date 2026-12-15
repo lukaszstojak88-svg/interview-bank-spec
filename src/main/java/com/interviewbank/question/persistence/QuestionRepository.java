@@ -48,4 +48,11 @@ public interface QuestionRepository extends JpaRepository<QuestionEntity, Long>,
     boolean existsByCategoryIdAndContentHashAndIdNot(Long categoryId, String contentHash, Long id);
 
     boolean existsByActiveTrue();
+
+    /** Texts of the questions of a category, withdrawn included, newest first; the page limits how many. */
+    @Query("""
+            select q.text from QuestionEntity q
+            where q.category.id = :categoryId
+            order by q.createdAt desc, q.id desc""")
+    List<String> findNewestTexts(@Param("categoryId") Long categoryId, Pageable pageable);
 }
