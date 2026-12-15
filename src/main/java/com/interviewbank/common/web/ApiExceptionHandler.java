@@ -98,7 +98,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, @Nullable Object body, @Nullable HttpHeaders headers, HttpStatusCode statusCode,
             WebRequest request) {
-        if (body instanceof ProblemDetail problem && !problem.getProperties().containsKey("errors")) {
+        // getProperties() is null until a property is set, e.g. for unreadable JSON or an unknown enum value
+        if (body instanceof ProblemDetail problem
+                && (problem.getProperties() == null || !problem.getProperties().containsKey("errors"))) {
             problem.setTitle(title(statusCode));
             problem.setDetail(messages.getMessage(
                     "problem.detail." + statusCode.value(), null, problem.getDetail(), locale()));
