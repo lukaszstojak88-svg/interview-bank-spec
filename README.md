@@ -47,6 +47,13 @@ Secrets are never stored in the repository; pass them through the environment.
 - `*Test`: unit tests (Surefire); `*IT`: integration tests on real PostgreSQL (Failsafe + Testcontainers).
 - Tests tagged `live` call the real Claude API and are excluded by default: `./mvnw verify -Plive`.
 
+## Pull request reviews with @claude
+
+Write `@claude` in a review, a review comment or a PR comment. The `Claude` workflow fixes the comments on the
+PR branch, runs `./mvnw verify`, pushes one commit and replies in each thread. Comments that need the owner's approval
+(schema, new dependency, public API, mockups) get only a reply. Only users with write access can trigger it.
+Setup: the Claude GitHub App on the repo and the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret (`claude setup-token`).
+
 ## Known limitations
 
 - No CSRF protection: the app has no Spring Security and no user accounts.
