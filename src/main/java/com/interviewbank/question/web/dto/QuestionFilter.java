@@ -1,5 +1,7 @@
 package com.interviewbank.question.web.dto;
 
+import static com.interviewbank.common.text.Texts.blankToNull;
+
 import com.interviewbank.question.Difficulty;
 import com.interviewbank.question.Language;
 import jakarta.validation.constraints.Max;
@@ -41,9 +43,5 @@ public record QuestionFilter(
     /** True when any filter narrows the list (paging does not count). */
     public boolean narrowed() {
         return categoryOrNull() != null || difficulty != null || phraseOrNull() != null || language != null;
-    }
-
-    private static @Nullable String blankToNull(@Nullable String value) {
-        return value == null || value.isBlank() ? null : value.strip();
     }
 }

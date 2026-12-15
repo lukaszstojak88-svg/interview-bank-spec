@@ -80,6 +80,25 @@ class CategoryPagesIT extends AbstractPostgresIT {
     }
 
     @Test
+    void pagesCategoriesTwelvePerPage() throws Exception {
+        for (int i = 1; i <= 10; i++) {
+            db.insertCategory("extra-%02d".formatted(i), "Dodatkowa %02d".formatted(i));
+        }
+        db.question("extra-10", "Pytanie w ostatniej kategorii").difficulty("HARD").insert();
+
+        String first = render(get("/"));
+        assertThat(tags(first, "li", "data-category=")).hasSize(12);
+        assertThat(first).contains("Strona 1 z 2", "Pytania w banku: 1");
+        assertThat(attr(tags(first, "a", "rel=\"next\"").getFirst(), "href")).isEqualTo("/?page=1");
+
+        String second = render(get("/").param("page", "1"));
+        assertThat(tags(second, "li", "data-category=")).hasSize(4);
+        assertThat(card(second, "extra-10")).contains("Pytania: 1", "Trudne 1");
+        assertThat(attr(tags(second, "a", "rel=\"prev\"").getFirst(), "href")).isEqualTo("/");
+        assertThat(tags(render(get("/").param("page", "-3")), "li", "data-category=")).hasSize(12);
+    }
+
+    @Test
     void rendersInEnglish() throws Exception {
         String html = render(get("/").cookie(new Cookie("lang", "en")));
 

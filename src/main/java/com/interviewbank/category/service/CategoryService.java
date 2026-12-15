@@ -1,5 +1,7 @@
 package com.interviewbank.category.service;
 
+import static com.interviewbank.common.text.Texts.blankToNull;
+
 import com.interviewbank.category.persistence.CategoryEntity;
 import com.interviewbank.category.persistence.CategoryRepository;
 import com.interviewbank.category.web.dto.CategoryResponse;
@@ -7,6 +9,7 @@ import com.interviewbank.category.web.dto.CreateCategoryRequest;
 import com.interviewbank.category.web.dto.UpdateCategoryRequest;
 import com.interviewbank.common.exception.ConflictException;
 import com.interviewbank.common.exception.NotFoundException;
+import com.interviewbank.common.web.PageResponse;
 import com.interviewbank.question.Difficulty;
 import com.interviewbank.question.persistence.CategoryDifficultyCount;
 import com.interviewbank.question.persistence.QuestionRepository;
@@ -14,8 +17,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,20 +39,37 @@ public class CategoryService {
         this.questions = questions;
     }
 
-    /** All categories in creation order with counters of active questions (two queries in total). */
+    /**
+     * All categories in creation order with counters of active questions (two queries in total). Used where every
+     * category is needed: the REST list (contract: plain array) and the category choice in filters and forms.
+     */
     public List<CategoryResponse> list() {
-        Map<Long, Map<Difficulty, Long>> counts = new HashMap<>();
-        for (CategoryDifficultyCount count : questions.countActiveByCategoryAndDifficulty()) {
-            counts.computeIfAbsent(count.categoryId(), id -> new HashMap<>()).put(count.difficulty(), count.count());
-        }
+        Map<Long, Map<Difficulty, Long>> counts = byCategory(questions.countActiveByCategoryAndDifficulty());
         return categories.findAllByOrderByIdAsc().stream()
                 .map(category -> toResponse(category, counts.getOrDefault(category.getId(), Map.of())))
                 .toList();
     }
 
+    /** One page of categories in creation order; counters are computed only for the categories on the page. */
+    public PageResponse<CategoryResponse> page(int page, int size) {
+        Page<CategoryEntity> categoryPage = categories.findAll(PageRequest.of(page, size, Sort.by("id")));
+        List<Long> ids = categoryPage.getContent().stream().map(CategoryEntity::getId).toList();
+        Map<Long, Map<Difficulty, Long>> counts = ids.isEmpty()
+                ? Map.of() : byCategory(questions.countActiveByCategoryAndDifficulty(ids));
+        return PageResponse.of(categoryPage,
+                category -> toResponse(category, counts.getOrDefault(category.getId(), Map.of())));
+    }
+
+    /** Number of active questions in the whole bank (FR-004, FR-042). */
+    public long countActiveQuestions() {
+        return questions.countByActiveTrue();
+    }
+
     public CategoryResponse get(String slug) {
         CategoryEntity category = find(slug);
-        return list().stream().filter(c -> c.slug().equals(category.getSlug())).findFirst().orElseThrow();
+        Map<Long, Map<Difficulty, Long>> counts =
+                byCategory(questions.countActiveByCategoryAndDifficulty(List.of(category.getId())));
+        return toResponse(category, counts.getOrDefault(category.getId(), Map.of()));
     }
 
     /** A category can be deleted only when it has no questions at all, withdrawn ones included. */
@@ -95,6 +117,14 @@ public class CategoryService {
         return categories.findBySlug(slug).orElseThrow(() -> new NotFoundException(NOT_FOUND, slug));
     }
 
+    private static Map<Long, Map<Difficulty, Long>> byCategory(List<CategoryDifficultyCount> rows) {
+        Map<Long, Map<Difficulty, Long>> counts = new HashMap<>();
+        for (CategoryDifficultyCount row : rows) {
+            counts.computeIfAbsent(row.categoryId(), id -> new HashMap<>()).put(row.difficulty(), row.count());
+        }
+        return counts;
+    }
+
     private static ConflictException duplicate(String slug) {
         return new ConflictException("error.category.duplicate-slug", slug);
     }
@@ -109,9 +139,5 @@ public class CategoryService {
         }
         return new CategoryResponse(category.getSlug(), category.getName(), category.getDescription(), total,
                 byDifficulty);
-    }
-
-    private static @Nullable String blankToNull(@Nullable String value) {
-        return value == null || value.isBlank() ? null : value.strip();
     }
 }

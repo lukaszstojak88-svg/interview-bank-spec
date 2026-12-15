@@ -1,5 +1,8 @@
 package com.interviewbank.question.web.form;
 
+import static com.interviewbank.common.text.Texts.EMPTY;
+import static com.interviewbank.common.text.Texts.nullToEmpty;
+
 import com.interviewbank.question.Difficulty;
 import com.interviewbank.question.Language;
 import com.interviewbank.question.web.dto.CreateQuestionRequest;
@@ -15,12 +18,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class QuestionForm {
 
-    private String category = "";
-    private String text = "";
+    private String category = EMPTY;
+    private String text = EMPTY;
     private @Nullable Difficulty difficulty = Difficulty.MEDIUM;
-    private String goodAnswerPoints = "";
-    private String redFlags = "";
-    private String followUps = "";
+    private String goodAnswerPoints = EMPTY;
+    private String redFlags = EMPTY;
+    private String followUps = EMPTY;
     private @Nullable Integer timeMinutes = 5;
     private @Nullable Language language;
 
@@ -56,7 +59,7 @@ public class QuestionForm {
     }
 
     public void setCategory(String category) {
-        this.category = category == null ? "" : category;
+        this.category = nullToEmpty(category);
     }
 
     public String getText() {
@@ -64,7 +67,7 @@ public class QuestionForm {
     }
 
     public void setText(String text) {
-        this.text = text == null ? "" : text;
+        this.text = nullToEmpty(text);
     }
 
     public @Nullable Difficulty getDifficulty() {
@@ -80,7 +83,7 @@ public class QuestionForm {
     }
 
     public void setGoodAnswerPoints(String goodAnswerPoints) {
-        this.goodAnswerPoints = goodAnswerPoints == null ? "" : goodAnswerPoints;
+        this.goodAnswerPoints = nullToEmpty(goodAnswerPoints);
     }
 
     public String getRedFlags() {
@@ -88,7 +91,7 @@ public class QuestionForm {
     }
 
     public void setRedFlags(String redFlags) {
-        this.redFlags = redFlags == null ? "" : redFlags;
+        this.redFlags = nullToEmpty(redFlags);
     }
 
     public String getFollowUps() {
@@ -96,7 +99,7 @@ public class QuestionForm {
     }
 
     public void setFollowUps(String followUps) {
-        this.followUps = followUps == null ? "" : followUps;
+        this.followUps = nullToEmpty(followUps);
     }
 
     public @Nullable Integer getTimeMinutes() {

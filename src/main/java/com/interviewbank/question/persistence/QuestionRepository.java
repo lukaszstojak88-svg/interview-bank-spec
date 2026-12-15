@@ -1,5 +1,6 @@
 package com.interviewbank.question.persistence;
 
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface QuestionRepository extends JpaRepository<QuestionEntity, Long>,
         JpaSpecificationExecutor<QuestionEntity> {
@@ -26,6 +28,17 @@ public interface QuestionRepository extends JpaRepository<QuestionEntity, Long>,
             where q.active = true
             group by q.category.id, q.difficulty""")
     List<CategoryDifficultyCount> countActiveByCategoryAndDifficulty();
+
+    /** Counters of the given categories only, e.g. one page of the category screen or a single category. */
+    @Query("""
+            select new com.interviewbank.question.persistence.CategoryDifficultyCount(
+                q.category.id, q.difficulty, count(q))
+            from QuestionEntity q
+            where q.active = true and q.category.id in :categoryIds
+            group by q.category.id, q.difficulty""")
+    List<CategoryDifficultyCount> countActiveByCategoryAndDifficulty(@Param("categoryIds") Collection<Long> categoryIds);
+
+    long countByActiveTrue();
 
     /** All questions of a category, withdrawn included; a category can be deleted only at zero (FR-002). */
     long countByCategoryId(Long categoryId);

@@ -6,7 +6,7 @@ import com.interviewbank.category.web.form.CategoryForm;
 import com.interviewbank.common.exception.ConflictException;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
-import java.util.List;
+import com.interviewbank.common.web.PageResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Category screens: list with counters (mockup 01), add, edit and delete (contracts/mvc-pages.md). */
@@ -22,6 +23,7 @@ public class CategoryPageController {
 
     private static final String FORM = "form";
     private static final String REDIRECT_HOME = "redirect:/";
+    static final int PAGE_SIZE = 12;
 
     private final CategoryService categories;
     private final FormValidator validator;
@@ -33,13 +35,20 @@ public class CategoryPageController {
         this.flash = flash;
     }
 
+    /** Category cards, {@value #PAGE_SIZE} per page; the counters and the total cover active questions only. */
     @GetMapping("/")
-    public String index(Model model) {
-        List<CategoryResponse> list = categories.list();
-        long total = list.stream().mapToLong(CategoryResponse::questionCount).sum();
-        model.addAttribute("categories", list);
-        model.addAttribute("totalQuestions", total);
+    public String index(@RequestParam(defaultValue = "0") int page, Model model) {
+        PageResponse<CategoryResponse> categoryPage = categories.page(Math.max(page, 0), PAGE_SIZE);
+        model.addAttribute("categories", categoryPage.content());
+        model.addAttribute("page", categoryPage);
+        model.addAttribute("totalQuestions", categories.countActiveQuestions());
+        model.addAttribute("prevUrl", categoryPage.hasPrevious() ? indexUrl(categoryPage.page() - 1) : null);
+        model.addAttribute("nextUrl", categoryPage.hasNext() ? indexUrl(categoryPage.page() + 1) : null);
         return "categories/index";
+    }
+
+    private static String indexUrl(int page) {
+        return page == 0 ? "/" : "/?page=" + page;
     }
 
     @GetMapping("/categories/new")

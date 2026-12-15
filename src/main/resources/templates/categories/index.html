@@ -49,6 +49,8 @@
                     </div>
                 </li>
             </ul>
+
+            <nav th:replace="~{fragments/pagination :: pagination(${page.page()}, ${page.totalPages()}, ${prevUrl}, ${nextUrl})}"></nav>
         </section>
         <!--/* Generation form (US2) goes here: <aside class="col-side" id="generate">. */-->
     </div>

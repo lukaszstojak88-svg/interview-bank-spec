@@ -122,6 +122,26 @@ class QuestionRepositoryIT extends AbstractPostgresIT {
     }
 
     @Test
+    void countsOnlyTheGivenCategories() {
+        db.question("java", "Pytanie łatwe").difficulty("EASY").insert();
+        db.question("sql", "Pytanie o indeksy").difficulty("MEDIUM").insert();
+        db.question("sql", "Pytanie wycofane").inactive().insert();
+
+        assertThat(questions.countActiveByCategoryAndDifficulty(List.of(db.categoryId("sql"))))
+                .containsExactly(new CategoryDifficultyCount(db.categoryId("sql"), Difficulty.MEDIUM, 1));
+        assertThat(questions.countByActiveTrue()).isEqualTo(2);
+    }
+
+    @Test
+    void newRowsGetIdsFromTheSequence() {
+        CategoryEntity first = categories.saveAndFlush(new CategoryEntity("kafka", "Kafka", null));
+        CategoryEntity second = categories.saveAndFlush(new CategoryEntity("redis", "Redis", null));
+
+        assertThat(second.getId()).isEqualTo(first.getId() + 1);
+        assertThat(first.getId()).isGreaterThan(6);
+    }
+
+    @Test
     void countsAllQuestionsOfACategoryIncludingWithdrawn() {
         db.question("java", "Pytanie wycofane").inactive().insert();
 

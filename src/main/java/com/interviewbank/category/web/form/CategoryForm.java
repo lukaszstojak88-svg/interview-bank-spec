@@ -1,5 +1,8 @@
 package com.interviewbank.category.web.form;
 
+import static com.interviewbank.common.text.Texts.EMPTY;
+import static com.interviewbank.common.text.Texts.nullToEmpty;
+
 import com.interviewbank.category.web.dto.CategoryResponse;
 import com.interviewbank.category.web.dto.CreateCategoryRequest;
 import com.interviewbank.category.web.dto.UpdateCategoryRequest;
@@ -7,15 +10,15 @@ import com.interviewbank.category.web.dto.UpdateCategoryRequest;
 /** Fields of the add and edit category forms; validation rules live in the request DTOs. */
 public class CategoryForm {
 
-    private String slug = "";
-    private String name = "";
-    private String description = "";
+    private String slug = EMPTY;
+    private String name = EMPTY;
+    private String description = EMPTY;
 
     public static CategoryForm of(CategoryResponse category) {
         CategoryForm form = new CategoryForm();
         form.slug = category.slug();
         form.name = category.name();
-        form.description = category.description() == null ? "" : category.description();
+        form.description = nullToEmpty(category.description());
         return form;
     }
 
@@ -32,7 +35,7 @@ public class CategoryForm {
     }
 
     public void setSlug(String slug) {
-        this.slug = slug == null ? "" : slug;
+        this.slug = nullToEmpty(slug);
     }
 
     public String getName() {
@@ -40,7 +43,7 @@ public class CategoryForm {
     }
 
     public void setName(String name) {
-        this.name = name == null ? "" : name;
+        this.name = nullToEmpty(name);
     }
 
     public String getDescription() {
@@ -48,6 +51,6 @@ public class CategoryForm {
     }
 
     public void setDescription(String description) {
-        this.description = description == null ? "" : description;
+        this.description = nullToEmpty(description);
     }
 }
