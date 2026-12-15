@@ -9,7 +9,7 @@ Wygląd i układ: według makiet; tokeny, struktura szablonów, dostępność i 
 | `GET /categories/new`, `POST /categories` Δ | dodanie kategorii (`slug`, nazwa, opis); link z ekranu 01 | brak makiety · `categories/new.html`, styl jak `questions/new` |
 | `GET /categories/{slug}/edit`, `POST /categories/{slug}/edit` Δ | zmiana nazwy i opisu (`slug` tylko do odczytu); link „Edytuj” na karcie kategorii | brak makiety · `categories/edit.html` |
 | `POST /categories/{slug}/delete` Δ | usunięcie pustej kategorii (przycisk na ekranie edycji, widoczny tylko, gdy kategoria nie ma żadnych pytań, także wycofanych: liczba wszystkich, nie licznik aktywnych); przy pytaniach komunikat, PRG | `categories/edit.html` |
-| `POST /categories/{slug}/generate` | generowanie, PRG z podsumowaniem (zamówiono/dodano/duplikaty/odrzucone) | 01 |
+| `POST /categories/generate` Δ | generowanie, kategoria w polu `category` formularza (bez JS adres akcji nie może zależeć od wybranej kategorii; zatwierdzone 2026-12-15 zamiast `/categories/{slug}/generate`), PRG z podsumowaniem (zamówiono/dodano/duplikaty/odrzucone) | 01 |
 | `GET /questions` | bank: filtry `category`, `difficulty`, `q`, `language` Δ, `page`; pytania wycofane widoczne po `includeInactive` Δ | 02 · `questions/list.html` |
 | `GET /questions/new`, `POST /questions` | ręczne dodanie (z językiem Δ) | brak makiety · `questions/new.html` |
 | `GET /questions/{id}/edit`, `POST /questions/{id}/edit` Δ | edycja; pole języka aktywne tylko dla pytania spoza zapisanych zestawów, inaczej tylko do odczytu z wyjaśnieniem | brak makiety, styl jak `new` |

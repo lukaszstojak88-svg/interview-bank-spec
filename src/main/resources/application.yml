@@ -29,6 +29,7 @@ app:
   claude:
     model: ${CLAUDE_MODEL:claude-sonnet-5-5}
     max-tokens: 4096
+    max-tokens-generate: 8192   # up to 20 questions in one response
     temperature-generate: 0.8
     temperature-evaluate: 0.0
     timeout: 60s

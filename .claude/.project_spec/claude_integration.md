@@ -15,6 +15,7 @@ app:
   claude:
     model: ${CLAUDE_MODEL:<do uzupełnienia>}   # aktualny identyfikator z dokumentacji
     max-tokens: 4096
+    max-tokens-generate: 8192   # generowanie: do 20 pytań w jednej odpowiedzi (zatwierdzone 2026-12-15)
     temperature-generate: 0.8   # różnorodność pytań
     temperature-evaluate: 0.0   # powtarzalność oceny
     timeout: 60s

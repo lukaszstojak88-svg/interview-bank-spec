@@ -73,6 +73,15 @@ public class QuestionService {
     /** Adds a question by hand: {@code source=MANUAL}, language given or the request language (FR-041). */
     @Transactional
     public QuestionResponse create(CreateQuestionRequest request) {
+        return create(request, QuestionSource.MANUAL);
+    }
+
+    /**
+     * Adds an active question from the given source; a duplicate within the category (FR-007), also of a withdrawn
+     * question, is a {@link ConflictException}. The caller validates the request.
+     */
+    @Transactional
+    public QuestionResponse create(CreateQuestionRequest request, QuestionSource source) {
         CategoryEntity category = categories.findBySlug(request.category())
                 .orElseThrow(() -> new NotFoundException("error.category.not-found", request.category()));
         Language language = request.language() != null
@@ -84,7 +93,7 @@ public class QuestionService {
         }
         QuestionEntity question = new QuestionEntity(category, language, text, request.difficulty(),
                 clean(request.goodAnswerPoints()), clean(request.redFlags()), clean(request.followUps()),
-                request.timeMinutes(), QuestionSource.MANUAL, hash);
+                request.timeMinutes(), source, hash);
         return toResponse(saveAndFlush(question));
     }
 

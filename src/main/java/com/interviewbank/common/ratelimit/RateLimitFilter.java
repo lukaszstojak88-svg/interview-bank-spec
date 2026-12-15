@@ -28,7 +28,7 @@ import org.springframework.web.servlet.support.SessionFlashMapManager;
 /**
  * Applies the per-IP AI limits to the POST paths that call the AI (REST and MVC); every other path passes
  * untouched. Over the limit: REST answers 429 ProblemDetail with {@code Retry-After}; MVC redirects back to
- * the form with a message that says how long to wait.
+ * the form with a form message ({@link FlashMessages#FORM_ATTRIBUTE}) that says how long to wait.
  */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
@@ -36,21 +36,21 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /** POST paths that call the AI. Skipping a practice question does not call the AI and is not limited. */
     static final Map<String, RateLimitedOperation> LIMITED_PATHS = Map.of(
             "/api/categories/*/questions/generate", RateLimitedOperation.GENERATE,
-            "/categories/*/generate", RateLimitedOperation.GENERATE,
+            "/categories/generate", RateLimitedOperation.GENERATE,
             "/api/practice/sessions/*/answers", RateLimitedOperation.EVALUATE,
             "/practice/*/q/*", RateLimitedOperation.EVALUATE);
 
     private final AntPathMatcher matcher = new AntPathMatcher();
     private final SessionFlashMapManager flashMapManager = new SessionFlashMapManager();
     private final RateLimitService service;
-    private final RateLimitProperties properties;
+    private final ClientIpResolver clientIp;
     private final MessageSource messages;
     private final LocaleResolver localeResolver;
 
-    public RateLimitFilter(RateLimitService service, RateLimitProperties properties, MessageSource messages,
+    public RateLimitFilter(RateLimitService service, ClientIpResolver clientIp, MessageSource messages,
             LocaleResolver localeResolver) {
         this.service = service;
-        this.properties = properties;
+        this.clientIp = clientIp;
         this.messages = messages;
         this.localeResolver = localeResolver;
     }
@@ -64,7 +64,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         RateLimitedOperation operation = operation(request).orElseThrow();
-        RateLimitService.Decision decision = service.tryConsume(clientIp(request), operation);
+        RateLimitService.Decision decision = service.tryConsume(clientIp.resolve(request), operation);
         if (decision.allowed()) {
             chain.doFilter(request, response);
             return;
@@ -74,7 +74,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path(request).startsWith("/api/")) {
             writeProblem(response, decision.retryAfterSeconds(), locale, text);
         } else {
-            redirectBack(request, response, text);
+            redirectBack(request, response, text, operation);
         }
     }
 
@@ -84,16 +84,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 .filter(entry -> matcher.match(entry.getKey(), path))
                 .map(Map.Entry::getValue)
                 .findFirst();
-    }
-
-    private String clientIp(HttpServletRequest request) {
-        if (properties.trustForwardedFor()) {
-            String forwarded = request.getHeader("X-Forwarded-For");
-            if (forwarded != null && !forwarded.isBlank()) {
-                return forwarded.split(",")[0].trim();
-            }
-        }
-        return request.getRemoteAddr();
     }
 
     private void writeProblem(HttpServletResponse response, long retryAfter, Locale locale, String detail)
@@ -107,16 +97,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 + "\",\"status\":429,\"detail\":\"" + json(detail) + "\"}");
     }
 
-    private void redirectBack(HttpServletRequest request, HttpServletResponse response, String text)
-            throws IOException {
+    private void redirectBack(HttpServletRequest request, HttpServletResponse response, String text,
+            RateLimitedOperation operation) throws IOException {
         String target = sameOriginReferer(request).orElse(request.getContextPath() + "/");
         FlashMap flash = new FlashMap();
         List<FlashMessage> list = new ArrayList<>();
         list.add(new FlashMessage(FlashMessages.Level.ERROR, text));
-        flash.put(FlashMessages.ATTRIBUTE, list);
+        flash.put(FlashMessages.FORM_ATTRIBUTE, list);
         flash.setTargetRequestPath(URI.create(target).getPath());
         flashMapManager.saveOutputFlashMap(flash, request, response);
-        response.sendRedirect(target);
+        // the generation form sits beside the category list; the anchor brings the message into view
+        response.sendRedirect(operation == RateLimitedOperation.GENERATE ? target + "#generate" : target);
     }
 
     /** Only a relative path from the Referer of this host is used, so the redirect cannot leave the app. */

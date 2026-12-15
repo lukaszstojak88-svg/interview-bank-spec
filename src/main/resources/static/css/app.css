@@ -119,6 +119,9 @@ a:hover { color: var(--primary-dark); }
 .muted { color: var(--text-muted); font-size: 13px; }
 .panel { gap: 16px; padding: 24px; }
 .panel-title { margin: 0; font-size: 18px; font-weight: 600; }
+.panel-head { display: flex; flex-direction: column; gap: 4px; }
+.panel-head .muted { margin: 0; font-size: 14px; }
+.summary-list { margin: 0; padding: 0; list-style: none; }
 
 /* Difficulty distribution bar */
 .diff-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
@@ -157,6 +160,19 @@ input[readonly] { background: var(--bg); color: var(--text-muted); }
 fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; }
 .field-error { margin: 0; font-size: 13px; color: var(--danger); font-weight: 500; }
 .has-error input, .has-error select, .has-error textarea { border-color: var(--danger); }
+/* Choice group: radio buttons shown as toggle buttons (mockup 01); the radios stay focusable for keyboards */
+.choice-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice-input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+.choice {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--border-input); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--text-2); font-size: 14px; cursor: pointer;
+}
+.choice-input:checked + .choice {
+  border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); font-weight: 600;
+}
+.choice-input:focus-visible + .choice { outline: 3px solid var(--primary); outline-offset: 2px; }
+.has-error .choice { border-color: var(--danger); }
 .checkbox { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .checkbox input { width: 20px; height: 20px; }
 .filters { padding: 16px; align-items: flex-end; }
