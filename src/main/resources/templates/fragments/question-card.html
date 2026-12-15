@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* A question of the bank: collapsed summary, expanded criteria (works without JavaScript via <details>).
+       Difficulty, source and status are text; question content carries the lang of the question (FR-034). */-->
+<details th:fragment="card(q, categoryName, returnTo)" class="question-card" th:attr="data-question=${q.id()}">
+    <summary>
+        <span th:replace="~{fragments/badges :: category(${categoryName})}"></span>
+        <h2 class="question-text" th:lang="${#strings.toLowerCase(q.language())}" th:text="${q.text()}">
+            Czym różni się HashMap od ConcurrentHashMap?</h2>
+        <span th:replace="~{fragments/badges :: difficulty(${q.difficulty()})}"></span>
+        <span th:replace="~{fragments/badges :: language(${q.language()})}"></span>
+        <th:block th:unless="${q.active()}"><span th:replace="~{fragments/badges :: inactive}"></span></th:block>
+        <span class="question-meta"
+              th:text="#{question.minutes(${q.timeMinutes()})} + ' · ' + #{${'question.source.' + q.source()}}">
+            4 min · wygenerowane przez AI</span>
+    </summary>
+    <div class="question-body">
+        <div class="criteria" th:lang="${#strings.toLowerCase(q.language())}">
+            <div class="criteria-block">
+                <h3 class="criteria-title" th:text="#{question.good-answer}">Dobra odpowiedź zawiera</h3>
+                <ul>
+                    <li th:each="point : ${q.goodAnswerPoints()}" th:text="${point}">punkt</li>
+                </ul>
+            </div>
+            <div class="criteria-block">
+                <h3 class="criteria-title" th:text="#{question.red-flags}">Red flagi</h3>
+                <ul th:unless="${q.redFlags().isEmpty()}">
+                    <li th:each="flag : ${q.redFlags()}" th:text="${flag}">red flaga</li>
+                </ul>
+                <p class="muted" th:if="${q.redFlags().isEmpty()}" th:text="#{question.none}">brak</p>
+            </div>
+            <div class="criteria-block">
+                <h3 class="criteria-title" th:text="#{question.follow-ups}">Pytania pogłębiające</h3>
+                <ul th:unless="${q.followUps().isEmpty()}">
+                    <li th:each="followUp : ${q.followUps()}" th:text="${followUp}">pytanie</li>
+                </ul>
+                <p class="muted" th:if="${q.followUps().isEmpty()}" th:text="#{question.none}">brak</p>
+            </div>
+        </div>
+        <div class="btn-row">
+            <a class="btn" th:href="@{/questions/{id}/edit(id=${q.id()})}" th:text="#{button.edit}">Edytuj</a>
+            <form th:if="${q.active()}" class="inline-form" method="post"
+                  th:action="@{/questions/{id}/withdraw(id=${q.id()})}">
+                <input type="hidden" name="returnTo" th:value="${returnTo}">
+                <button type="submit" class="btn btn-danger" th:text="#{question.withdraw}">Wycofaj</button>
+            </form>
+            <form th:unless="${q.active()}" class="inline-form" method="post"
+                  th:action="@{/questions/{id}/restore(id=${q.id()})}">
+                <input type="hidden" name="returnTo" th:value="${returnTo}">
+                <button type="submit" class="btn" th:text="#{question.restore}">Przywróć</button>
+            </form>
+        </div>
+    </div>
+</details>
+</body>
+</html>

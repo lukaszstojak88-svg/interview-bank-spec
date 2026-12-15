@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'questions')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{questions.title} + ' · ' + #{app.title.suffix}">Bank pytań</title>
+</head>
+<body>
+<main id="content" class="page">
+    <div class="page-head">
+        <div class="page-head-text">
+            <h1 class="page-title" th:text="#{questions.title}">Bank pytań</h1>
+            <p class="page-lead" th:text="#{questions.lead(${page.totalElements()})}">Pytania: 142.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/questions/new}" th:text="#{questions.add}">+ Dodaj pytanie ręcznie</a>
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <form class="card form-row filters" method="get" th:action="@{/questions}" role="search">
+        <div class="field">
+            <label for="f-category" th:text="#{questions.filter.category}">Kategoria</label>
+            <select id="f-category" name="category">
+                <option value="" th:text="#{questions.filter.all}">Wszystkie</option>
+                <option th:each="category : ${categories}" th:value="${category.slug()}" th:text="${category.name()}"
+                        th:selected="${category.slug() == filter.categoryOrNull()}">Java</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-difficulty" th:text="#{questions.filter.difficulty}">Trudność</label>
+            <select id="f-difficulty" name="difficulty">
+                <option value="" th:text="#{questions.filter.all}">Wszystkie</option>
+                <option th:each="level : ${difficulties}" th:value="${level}"
+                        th:text="#{${'difficulty.' + level}}" th:selected="${level == filter.difficulty()}">Łatwe</option>
+            </select>
+        </div>
+        <div class="field field-wide">
+            <label for="f-q" th:text="#{questions.filter.q}">Szukaj w treści</label>
+            <input id="f-q" type="search" name="q" th:value="${filter.phraseOrNull()}"
+                   th:placeholder="#{questions.filter.q.placeholder}">
+        </div>
+        <div class="field">
+            <label for="f-language" th:text="#{questions.filter.language}">Język treści</label>
+            <select id="f-language" name="language">
+                <option value="" th:text="#{questions.filter.all}">Wszystkie</option>
+                <option th:each="lang : ${languages}" th:value="${lang}"
+                        th:text="#{${'language.' + lang}}" th:selected="${lang == filter.language()}">polski</option>
+            </select>
+        </div>
+        <label class="checkbox">
+            <input type="checkbox" name="includeInactive" value="true" th:checked="${filter.showInactive()}">
+            <span th:text="#{questions.filter.include-inactive}">Pokaż wycofane</span>
+        </label>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary" th:text="#{button.filter}">Filtruj</button>
+            <a class="btn" th:href="@{/questions}" th:text="#{button.clear}">Wyczyść</a>
+        </div>
+    </form>
+
+    <div th:if="${bankEmpty}" class="empty-state">
+        <h2 th:text="#{questions.empty.title}">Brak pytań</h2>
+        <p th:text="#{questions.empty.text}">Bank jest pusty.</p>
+        <div class="btn-row">
+            <a class="btn btn-primary" th:href="@{/questions/new}" th:text="#{categories.empty.add}">Dodaj pytanie</a>
+            <a class="btn" th:href="@{/#generate}" th:text="#{categories.empty.generate}">Wygeneruj pytania</a>
+        </div>
+    </div>
+    <div th:if="${!bankEmpty and page.content().isEmpty()}" class="empty-state">
+        <h2 th:text="#{questions.empty.filtered}">Żadne pytanie nie pasuje do filtrów.</h2>
+        <a class="btn" th:href="@{/questions}" th:text="#{button.clear}">Wyczyść</a>
+    </div>
+
+    <ul class="question-list" th:unless="${page.content().isEmpty()}">
+        <li th:each="q : ${page.content()}">
+            <details th:replace="~{fragments/question-card :: card(${q}, ${categoryNames.get(q.category())}, ${currentUrl})}"></details>
+        </li>
+    </ul>
+
+    <nav th:replace="~{fragments/pagination :: pagination(${page.page()}, ${page.totalPages()}, ${prevUrl}, ${nextUrl})}"></nav>
+</main>
+</body>
+</html>
