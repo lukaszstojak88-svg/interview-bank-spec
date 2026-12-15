@@ -1,0 +1,113 @@
+package com.interviewbank;
+
+import com.interviewbank.question.service.ContentHasher;
+import java.sql.Timestamp;
+import java.time.Instant;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * Test data written with plain SQL, so tests do not depend on the code under test. All integration tests
+ * share one PostgreSQL container: call {@link #reset()} before each test that changes data.
+ */
+public final class TestDatabase {
+
+    private static final String SEEDED = "'java','spring','sql','jpa','testing','architecture'";
+    private static final ContentHasher HASHER = new ContentHasher();
+
+    private final JdbcTemplate jdbc;
+
+    public TestDatabase(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Removes all questions and every category except the six seeded ones (FR-042 start state). */
+    public void reset() {
+        jdbc.update("delete from question");
+        jdbc.update("delete from category where slug not in (" + SEEDED + ")");
+    }
+
+    public long insertCategory(String slug, String name) {
+        return jdbc.queryForObject(
+                "insert into category (slug, name) values (?, ?) returning id", Long.class, slug, name);
+    }
+
+    public long categoryId(String slug) {
+        return jdbc.queryForObject("select id from category where slug = ?", Long.class, slug);
+    }
+
+    public QuestionRow question(String categorySlug, String text) {
+        return new QuestionRow(categorySlug, text);
+    }
+
+    public long countQuestions() {
+        return jdbc.queryForObject("select count(*) from question", Long.class);
+    }
+
+    /** Builder for one question row with sensible defaults. */
+    public final class QuestionRow {
+
+        private final String categorySlug;
+        private final String text;
+        private String difficulty = "MEDIUM";
+        private String language = "PL";
+        private String source = "MANUAL";
+        private boolean active = true;
+        private int timeMinutes = 5;
+        private String goodAnswerPoints = "[\"point one\", \"point two\"]";
+        private String redFlags = "[\"red flag\"]";
+        private String followUps = "[\"follow up?\"]";
+        private Instant createdAt = Instant.parse("2026-12-01T10:00:00Z");
+
+        private QuestionRow(String categorySlug, String text) {
+            this.categorySlug = categorySlug;
+            this.text = text;
+        }
+
+        public QuestionRow difficulty(String value) {
+            this.difficulty = value;
+            return this;
+        }
+
+        public QuestionRow language(String value) {
+            this.language = value;
+            return this;
+        }
+
+        public QuestionRow source(String value) {
+            this.source = value;
+            return this;
+        }
+
+        public QuestionRow inactive() {
+            this.active = false;
+            return this;
+        }
+
+        public QuestionRow timeMinutes(int value) {
+            this.timeMinutes = value;
+            return this;
+        }
+
+        public QuestionRow lists(String goodAnswerPointsJson, String redFlagsJson, String followUpsJson) {
+            this.goodAnswerPoints = goodAnswerPointsJson;
+            this.redFlags = redFlagsJson;
+            this.followUps = followUpsJson;
+            return this;
+        }
+
+        public QuestionRow createdAt(Instant value) {
+            this.createdAt = value;
+            return this;
+        }
+
+        public long insert() {
+            return jdbc.queryForObject("""
+                    insert into question (category_id, language, text, difficulty, good_answer_points, red_flags,
+                                          follow_ups, time_minutes, source, content_hash, active, created_at)
+                    values (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?, ?, ?)
+                    returning id""", Long.class,
+                    categoryId(categorySlug), language, text, difficulty, goodAnswerPoints, redFlags, followUps,
+                    timeMinutes, source, HASHER.hash(text), active, Timestamp.from(createdAt));
+        }
+    }
+}
