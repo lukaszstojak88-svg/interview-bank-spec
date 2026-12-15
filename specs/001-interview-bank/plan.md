@@ -44,7 +44,7 @@ PostgreSQL + Liquibase; jeden moduł (`claude`) izoluje SDK Anthropic za interfe
 | III. Test-first, realna infrastruktura | PASS | Plan zgodny z `test.md`: Testcontainers PostgreSQL, stub/WireMock dla AI, testy `live` tylko ręcznie, brak H2 |
 | IV. Architektura warstwowa, pakiety wg funkcji (v1.2.0) | PASS | Pakiety funkcjonalne z podpakietami tematycznymi, wyjątki w `exception/`; SDK tylko w `claude/`; encje nie wychodzą poza serwisy. Poprawka 1.1.0 → 1.2.0 zatwierdzona przez użytkownika 2026-12-15 |
 | V. Logika deterministyczna w kodzie | PASS | `ScoringPolicy` w kodzie; dane użytkownika w znacznikach XML; walidacja odpowiedzi modelu |
-| VI. Tylko migracje | PASS | Liquibase; żaden changeset nie jest jeszcze zatwierdzony, więc zmiany Δ trafiają do `001`/`004` |
+| VI. Tylko migracje | PASS | Liquibase; żaden changeset nie jest jeszcze zatwierdzony, więc zmiany Δ trafiają do `001`/`005`; identyfikatory z sekwencji (`003-id-sequences`, review PR #3) |
 | VII. Bezpieczeństwo | PASS | Brak sekretów w repo/logach, walidacja wejść, `th:text`; CSRF: znane ograniczenie w README (brak Spring Security) |
 | VIII. Małe zmiany, języki (v1.1.0) | PASS | Kod i commity po angielsku; UI PL/EN z wyborem użytkownika, wszystkie teksty w `messages*.properties`; treść pytań PL lub EN. Poprawka konstytucji 1.0.0 → 1.1.0 zatwierdzona przez użytkownika 2026-12-14 |
 
@@ -91,7 +91,7 @@ src/main/resources/
 ├── application.yml
 ├── messages.properties, messages_en.properties   # teksty interfejsu PL (bazowe) i EN
 ├── db/changelog/db.changelog-master.yaml
-├── db/changelog/changes/{001-init-schema,002-seed-categories,003-question-set,004-practice}.sql
+├── db/changelog/changes/{001-init-schema,002-seed-categories,003-id-sequences,004-question-set,005-practice}.sql
 ├── prompts/{generate-questions,evaluate-answer}.txt
 ├── templates/{layout.html,fragments/,categories/,questions/,draw/,sets/,practice/,error/}
 └── static/css/app.css

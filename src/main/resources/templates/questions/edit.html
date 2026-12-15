@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'questions')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{question.edit.title} + ' · ' + #{app.title.suffix}">Edycja pytania</title>
+</head>
+<body>
+<main id="content" class="page page-narrow">
+    <div class="page-head-text">
+        <h1 class="page-title" th:text="#{question.edit.title}">Edycja pytania</h1>
+        <p class="page-lead" th:text="#{question.edit.lead}">Zmiany są widoczne także w zapisanych zestawach.</p>
+    </div>
+    <form class="card form" method="post" th:action="@{/questions/{id}/edit(id=${question.id()})}" th:object="${form}"
+          novalidate>
+        <th:block th:replace="~{questions/form :: fields(true, ${languageLocked})}"></th:block>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary" th:text="#{button.save}">Zapisz</button>
+            <a class="btn" th:href="@{/questions(category=${question.category()})}" th:text="#{button.cancel}">Anuluj</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -241,3 +241,10 @@ fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: colu
   .card, .question-card { border-color: #000000; break-inside: avoid; }
   .badge { border: 1px solid #000000; background: #FFFFFF !important; color: #000000 !important; }
 }
+
+/* US1: category list, narrow forms, delete section */
+.category-list { margin: 0; padding: 0; list-style: none; }
+.card-actions { justify-content: space-between; font-size: 14px; font-weight: 600; }
+.page-narrow { max-width: 800px; }
+.danger-zone { border-color: var(--danger-soft); }
+.card-actions a { display: inline-flex; align-items: center; min-height: 44px; }

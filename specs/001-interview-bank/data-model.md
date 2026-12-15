@@ -3,7 +3,9 @@
 **Spec**: [spec.md](spec.md) | **Źródło bazowe**: `.claude/.project_spec/database.md` (zmiany zatwierdzone 2026-12-14 oznaczono **Δ**)
 
 PostgreSQL 16, schemat wyłącznie przez Liquibase (SQL), `ddl-auto=validate`. Żaden changeset nie został jeszcze zatwierdzony ani
-zastosowany, więc zmiany Δ wchodzą bezpośrednio do planowanych changesetów `001` i `004` (zasada VI: po zatwierdzeniu changesetów edytować już nie wolno).
+zastosowany, więc zmiany Δ wchodzą bezpośrednio do planowanych changesetów `001` i `005` (zasada VI: po zatwierdzeniu changesetów edytować już nie wolno).
+
+**Δ Identyfikatory (review PR #3, 2026-12-15)**: każda tabela z kolumną `id` bierze wartości z własnej sekwencji `<tabela>_seq` z krokiem 50 (`allocationSize = 50` w JPA), a nie z kolumny identity. Dla `category` i `question` robi to changeset `003-id-sequences` (001 i 002 są już zatwierdzone); nowe tabele (`004-question-set`, `005-practice`) tworzą sekwencje od razu. Kolumna ma `default nextval(...)`, więc zwykłe inserty SQL też działają.
 
 ## Encje i relacje
 
@@ -17,7 +19,7 @@ question_set 1 ──── * practice_session 1 ──── * practice_answer 
 
 | Pole | Typ | Reguły |
 |---|---|---|
-| id | bigint, identity, PK | |
+| id | bigint, PK, **Δ sekwencja** `category_seq` (krok 50) | |
 | slug | varchar(40), unique | `[a-z0-9-]{2,40}`; duplikat → 409 (FR-002); **niezmienny** po utworzeniu |
 | name | varchar(100) | wymagane; edytowalne (FR-002), jedna wartość niezależna od języka interfejsu |
 | description | varchar(500) | opcjonalne |
@@ -31,7 +33,7 @@ Startowe: `java`, `spring`, `sql`, `jpa`, `testing`, `architecture` (changeset `
 
 | Pole | Typ | Reguły |
 |---|---|---|
-| id | bigint, identity, PK | stabilne przy edycji |
+| id | bigint, PK, **Δ sekwencja** `question_seq` (krok 50) | stabilne przy edycji |
 | category_id | bigint FK → category | wymagane |
 | **Δ language** | varchar(2) | `PL`/`EN`; domyślne `PL` w bazie, ale aplikacja zawsze zapisuje wartość jawnie: z formularza albo z języka interfejsu (FR-041) |
 | text | varchar(1000) | 10–1000 znaków, edytowalna (FR-006) |
@@ -69,7 +71,7 @@ Zapytanie `excludePreviouslyUsed`: `not exists (select 1 from question_set_item 
 
 | Pole | Typ | Reguły |
 |---|---|---|
-| id | bigint, identity, PK | wewnętrzne, nie wystawiane w URL |
+| id | bigint, PK, **Δ sekwencja** `practice_session_seq` (krok 50) | wewnętrzne, nie wystawiane w URL |
 | **Δ public_id** | uuid, unique, not null | losowy UUID v4; jedyny identyfikator w API i adresach (FR-024a) |
 | question_set_id | bigint FK | |
 | created_at | timestamptz, not null | |
@@ -83,7 +85,7 @@ Nieznany `public_id` i sesja usunięta przez retencję są nierozróżnialne: ob
 
 | Pole | Typ | Reguły |
 |---|---|---|
-| id | bigint, identity, PK | |
+| id | bigint, PK, **Δ sekwencja** `practice_answer_seq` (krok 50) | |
 | session_id | bigint FK cascade | |
 | question_id | bigint FK | `unique (session_id, question_id)`, jedna odpowiedź na pytanie (FR-026) |
 | position | int | pozycja w zestawie |

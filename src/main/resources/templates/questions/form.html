@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Fields of the add and edit question forms. Lists are edited one item per line.
+       When editing, the category is fixed and the language is read-only for a question in a saved set. */-->
+<th:block th:fragment="fields(editing, languageLocked)">
+    <div th:replace="~{fragments/form-errors :: summary}"></div>
+
+    <div class="form-row">
+        <div class="field" th:unless="${editing}" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+            <label for="category" th:text="#{question.field.category}">Kategoria</label>
+            <select th:field="*{category}" th:attrappend="aria-invalid=${#fields.hasErrors('category')} ? 'true',aria-describedby=${#fields.hasErrors('category')} ? 'category-error'">
+                <option th:each="category : ${categories}" th:value="${category.slug()}"
+                        th:text="${category.name()}">Java</option>
+            </select>
+            <p th:replace="~{fragments/form-errors :: field('category')}"></p>
+        </div>
+        <div class="field" th:if="${editing}">
+            <span class="field-label" th:text="#{question.field.category}">Kategoria</span>
+            <span th:text="${categoryNames.get(question.category())}">Java</span>
+            <p class="field-hint" th:text="#{question.field.category.fixed}">Kategorii nie można zmienić.</p>
+        </div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('language')} ? 'has-error'">
+            <label for="language" th:text="#{question.field.language}">Język treści</label>
+            <select th:field="*{language}" th:disabled="${languageLocked}" aria-describedby="language-hint"
+                    th:attrappend="aria-invalid=${#fields.hasErrors('language')} ? 'true',aria-describedby=${#fields.hasErrors('language')} ? ' language-error'">
+                <option th:each="lang : ${languages}" th:value="${lang}" th:text="#{${'language.' + lang}}">polski</option>
+            </select>
+            <p class="field-hint" id="language-hint"
+               th:text="${languageLocked} ? #{question.field.language.locked} : #{question.field.language.hint}">
+                Język, w którym napisano pytanie.</p>
+            <p th:replace="~{fragments/form-errors :: field('language')}"></p>
+        </div>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('text')} ? 'has-error'">
+        <label for="text" th:text="#{question.field.text}">Treść pytania</label>
+        <textarea th:field="*{text}" rows="3" maxlength="1000" required
+                  th:attrappend="aria-invalid=${#fields.hasErrors('text')} ? 'true',aria-describedby=${#fields.hasErrors('text')} ? 'text-error'"></textarea>
+        <p th:replace="~{fragments/form-errors :: field('text')}"></p>
+    </div>
+
+    <div class="form-row">
+        <div class="field" th:classappend="${#fields.hasErrors('difficulty')} ? 'has-error'">
+            <label for="difficulty" th:text="#{question.field.difficulty}">Trudność</label>
+            <select th:field="*{difficulty}"
+                    th:attrappend="aria-invalid=${#fields.hasErrors('difficulty')} ? 'true',aria-describedby=${#fields.hasErrors('difficulty')} ? 'difficulty-error'">
+                <option th:each="level : ${difficulties}" th:value="${level}"
+                        th:text="#{${'difficulty.' + level}}">Średnie</option>
+            </select>
+            <p th:replace="~{fragments/form-errors :: field('difficulty')}"></p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('timeMinutes')} ? 'has-error'">
+            <label for="timeMinutes" th:text="#{question.field.time-minutes}">Czas odpowiedzi (min)</label>
+            <input type="number" th:field="*{timeMinutes}" min="1" max="60" required
+                   th:attrappend="aria-invalid=${#fields.hasErrors('timeMinutes')} ? 'true',aria-describedby=${#fields.hasErrors('timeMinutes')} ? 'timeMinutes-error'">
+            <p th:replace="~{fragments/form-errors :: field('timeMinutes')}"></p>
+        </div>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('goodAnswerPoints')} ? 'has-error'">
+        <label for="goodAnswerPoints" th:text="#{question.field.good-answer-points}">Punkty dobrej odpowiedzi</label>
+        <textarea th:field="*{goodAnswerPoints}" rows="4" aria-describedby="goodAnswerPoints-hint"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('goodAnswerPoints')} ? 'true',aria-describedby=${#fields.hasErrors('goodAnswerPoints')} ? ' goodAnswerPoints-error'"></textarea>
+        <p class="field-hint" id="goodAnswerPoints-hint" th:text="#{question.field.lines.required}">
+            Jeden punkt w wierszu, co najmniej jeden.</p>
+        <p th:replace="~{fragments/form-errors :: field('goodAnswerPoints')}"></p>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('redFlags')} ? 'has-error'">
+        <label for="redFlags" th:text="#{question.field.red-flags}">Red flagi</label>
+        <textarea th:field="*{redFlags}" rows="3" aria-describedby="redFlags-hint"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('redFlags')} ? 'true',aria-describedby=${#fields.hasErrors('redFlags')} ? ' redFlags-error'"></textarea>
+        <p class="field-hint" id="redFlags-hint" th:text="#{question.field.lines.optional}">
+            Jeden w wierszu, opcjonalnie.</p>
+        <p th:replace="~{fragments/form-errors :: field('redFlags')}"></p>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('followUps')} ? 'has-error'">
+        <label for="followUps" th:text="#{question.field.follow-ups}">Pytania pogłębiające</label>
+        <textarea th:field="*{followUps}" rows="3" aria-describedby="followUps-hint"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('followUps')} ? 'true',aria-describedby=${#fields.hasErrors('followUps')} ? ' followUps-error'"></textarea>
+        <p class="field-hint" id="followUps-hint" th:text="#{question.field.lines.optional}">
+            Jeden w wierszu, opcjonalnie.</p>
+        <p th:replace="~{fragments/form-errors :: field('followUps')}"></p>
+    </div>
+</th:block>
+</body>
+</html>

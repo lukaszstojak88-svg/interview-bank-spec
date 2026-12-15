@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'categories')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{category.new.title} + ' · ' + #{app.title.suffix}">Nowa kategoria</title>
+</head>
+<body>
+<main id="content" class="page page-narrow">
+    <div class="page-head-text">
+        <h1 class="page-title" th:text="#{category.new.title}">Nowa kategoria</h1>
+        <p class="page-lead" th:text="#{category.new.lead}">Kategoria grupuje pytania jednego tematu.</p>
+    </div>
+    <form class="card form" method="post" th:action="@{/categories}" th:object="${form}" novalidate>
+        <th:block th:replace="~{categories/form :: fields(false)}"></th:block>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary" th:text="#{button.save}">Zapisz</button>
+            <a class="btn" th:href="@{/}" th:text="#{button.cancel}">Anuluj</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

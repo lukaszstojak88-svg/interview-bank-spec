@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Fields of the category form; the slug is read-only when editing (it never changes). */-->
+<th:block th:fragment="fields(editing)">
+    <div th:replace="~{fragments/form-errors :: summary}"></div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('slug')} ? 'has-error'">
+        <label for="slug" th:text="#{category.field.slug}">Identyfikator</label>
+        <input type="text" th:field="*{slug}" maxlength="40" th:readonly="${editing}" aria-describedby="slug-hint"
+               th:attrappend="aria-invalid=${#fields.hasErrors('slug')} ? 'true',aria-describedby=${#fields.hasErrors('slug')} ? ' slug-error'">
+        <p class="field-hint" id="slug-hint" th:text="${editing} ? #{category.field.slug.fixed} : #{category.field.slug.hint}">
+            Małe litery, cyfry i myślniki.</p>
+        <p th:replace="~{fragments/form-errors :: field('slug')}"></p>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+        <label for="name" th:text="#{category.field.name}">Nazwa</label>
+        <input type="text" th:field="*{name}" maxlength="100" required
+               th:attrappend="aria-invalid=${#fields.hasErrors('name')} ? 'true',aria-describedby=${#fields.hasErrors('name')} ? 'name-error'">
+        <p th:replace="~{fragments/form-errors :: field('name')}"></p>
+    </div>
+
+    <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+        <label for="description">
+            <span th:text="#{category.field.description}">Opis</span>
+            <span class="muted" th:text="'(' + #{common.optional} + ')'">(opcjonalne)</span>
+        </label>
+        <textarea th:field="*{description}" maxlength="500" rows="3"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('description')} ? 'true',aria-describedby=${#fields.hasErrors('description')} ? 'description-error'"></textarea>
+        <p th:replace="~{fragments/form-errors :: field('description')}"></p>
+    </div>
+</th:block>
+</body>
+</html>
