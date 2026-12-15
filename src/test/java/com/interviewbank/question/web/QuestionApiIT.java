@@ -137,6 +137,16 @@ class QuestionApiIT extends AbstractPostgresIT {
     }
 
     @Test
+    void textLengthIsCheckedAfterTrimming() throws Exception {
+        create("""
+                {"category": "java", "text": "          ab          ", "difficulty": "EASY",
+                 "goodAnswerPoints": ["punkt"], "timeMinutes": 3}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("text"));
+        assertThat(db.countQuestions()).isZero();
+    }
+
+    @Test
     void unknownCategoryIs404() throws Exception {
         create(VALID.formatted("").replace("\"java\"", "\"nope\""))
                 .andExpect(status().isNotFound());

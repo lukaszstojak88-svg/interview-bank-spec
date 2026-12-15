@@ -247,3 +247,4 @@ fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: colu
 .card-actions { justify-content: space-between; font-size: 14px; font-weight: 600; }
 .page-narrow { max-width: 800px; }
 .danger-zone { border-color: var(--danger-soft); }
+.card-actions a { display: inline-flex; align-items: center; min-height: 44px; }

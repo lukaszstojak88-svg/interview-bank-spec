@@ -81,7 +81,13 @@ public class CategoryService {
         if (questions.countByCategoryId(category.getId()) > 0) {
             throw new ConflictException("error.category.has-questions", slug);
         }
-        categories.delete(category);
+        try {
+            categories.delete(category);
+            categories.flush();
+        } catch (DataIntegrityViolationException e) {
+            // a question was added between the check and the delete; the foreign key refused it
+            throw new ConflictException("error.category.has-questions", slug);
+        }
         return toResponse(category, Map.of());
     }
 

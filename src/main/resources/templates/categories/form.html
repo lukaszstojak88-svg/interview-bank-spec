@@ -8,7 +8,7 @@
     <div class="field" th:classappend="${#fields.hasErrors('slug')} ? 'has-error'">
         <label for="slug" th:text="#{category.field.slug}">Identyfikator</label>
         <input type="text" th:field="*{slug}" maxlength="40" th:readonly="${editing}" aria-describedby="slug-hint"
-               th:attrappend="aria-invalid=${#fields.hasErrors('slug')} ? 'true'">
+               th:attrappend="aria-invalid=${#fields.hasErrors('slug')} ? 'true',aria-describedby=${#fields.hasErrors('slug')} ? ' slug-error'">
         <p class="field-hint" id="slug-hint" th:text="${editing} ? #{category.field.slug.fixed} : #{category.field.slug.hint}">
             Małe litery, cyfry i myślniki.</p>
         <p th:replace="~{fragments/form-errors :: field('slug')}"></p>
@@ -17,7 +17,7 @@
     <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
         <label for="name" th:text="#{category.field.name}">Nazwa</label>
         <input type="text" th:field="*{name}" maxlength="100" required
-               th:attrappend="aria-invalid=${#fields.hasErrors('name')} ? 'true'">
+               th:attrappend="aria-invalid=${#fields.hasErrors('name')} ? 'true',aria-describedby=${#fields.hasErrors('name')} ? 'name-error'">
         <p th:replace="~{fragments/form-errors :: field('name')}"></p>
     </div>
 
@@ -27,7 +27,7 @@
             <span class="muted" th:text="'(' + #{common.optional} + ')'">(opcjonalne)</span>
         </label>
         <textarea th:field="*{description}" maxlength="500" rows="3"
-                  th:attrappend="aria-invalid=${#fields.hasErrors('description')} ? 'true'"></textarea>
+                  th:attrappend="aria-invalid=${#fields.hasErrors('description')} ? 'true',aria-describedby=${#fields.hasErrors('description')} ? 'description-error'"></textarea>
         <p th:replace="~{fragments/form-errors :: field('description')}"></p>
     </div>
 </th:block>

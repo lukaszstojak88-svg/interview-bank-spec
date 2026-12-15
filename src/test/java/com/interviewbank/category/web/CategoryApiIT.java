@@ -142,7 +142,6 @@ class CategoryApiIT extends AbstractPostgresIT {
         assertThat(jdbc.queryForObject("select name from category where slug = 'testing'", String.class))
                 .isEqualTo("Testing");
         assertThat(jdbc.queryForObject("select count(*) from category where slug = 'qa'", Long.class)).isZero();
-        jdbc.update("update category set name = 'Testowanie', description = null where slug = 'testing'");
     }
 
     @Test

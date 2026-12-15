@@ -212,11 +212,15 @@ class QuestionRepositoryIT extends AbstractPostgresIT {
         entityManager.clear();
         Statistics statistics = statistics();
 
-        Page<QuestionEntity> page = find(new QuestionCriteria(null, null, null, null, false));
+        // page size 2 of 3 rows: Spring Data also runs the count query, so 2 statements in total
+        Page<QuestionEntity> page = questions.findAll(
+                QuestionSpecifications.matching(new QuestionCriteria(null, null, null, null, false)),
+                PageRequest.of(0, 2, Sort.by("id")));
         List<String> names = page.getContent().stream().map(q -> q.getCategory().getName()).toList();
 
-        assertThat(names).containsExactlyInAnyOrder("Java", "Spring", "SQL / PostgreSQL");
-        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+        assertThat(names).containsExactly("Java", "Spring");
+        assertThat(statistics.getEntityFetchCount()).as("categories loaded one by one").isZero();
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test

@@ -23,4 +23,9 @@ public record UpdateQuestionRequest(
         @Size(max = 20) @Nullable List<@NotBlank @Size(max = 500) String> followUps,
         @NotNull @Min(1) @Max(60) Integer timeMinutes,
         @Nullable Language language) {
+
+    /** The text is trimmed before validation, so the length limits apply to what gets saved. */
+    public UpdateQuestionRequest {
+        text = text == null ? null : text.strip();
+    }
 }

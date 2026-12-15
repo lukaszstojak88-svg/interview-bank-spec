@@ -165,39 +165,44 @@ public class QuestionPageController {
                 .queryParam("category", question.category()).build().encode().toUriString();
     }
 
-    /** Address of the list with the same filters; used for paging and to come back after withdraw/restore. */
+    /**
+     * Address of the list with the same filters and page size; used for paging and to come back after
+     * withdraw/restore. Values go in as URI variables, so they are fully encoded ({@code C++} becomes
+     * {@code C%2B%2B}, not a space).
+     */
     static String listUrl(QuestionFilter filter, int page) {
         UriComponentsBuilder url = UriComponentsBuilder.fromPath(LIST_PATH);
-        if (filter.categoryOrNull() != null) {
-            url.queryParam("category", filter.categoryOrNull());
-        }
-        if (filter.difficulty() != null) {
-            url.queryParam("difficulty", filter.difficulty());
-        }
-        if (filter.phraseOrNull() != null) {
-            url.queryParam("q", filter.phraseOrNull());
-        }
-        if (filter.language() != null) {
-            url.queryParam("language", filter.language());
-        }
-        if (filter.showInactive()) {
-            url.queryParam("includeInactive", true);
-        }
-        if (page > 0) {
-            url.queryParam("page", page);
-        }
-        return url.build().encode().toUriString();
+        Map<String, Object> values = new LinkedHashMap<>();
+        addParam(url, values, "category", filter.categoryOrNull());
+        addParam(url, values, "difficulty", filter.difficulty());
+        addParam(url, values, "q", filter.phraseOrNull());
+        addParam(url, values, "language", filter.language());
+        addParam(url, values, "includeInactive", filter.showInactive() ? true : null);
+        addParam(url, values, "size", filter.sizeOrDefault() == QuestionFilter.DEFAULT_SIZE ? null : filter.size());
+        addParam(url, values, "page", page > 0 ? page : null);
+        return url.encode().buildAndExpand(values).toUriString();
     }
 
-    /** Only local addresses of the bank list are accepted, so the parameter cannot redirect elsewhere. */
+    private static void addParam(UriComponentsBuilder url, Map<String, Object> values, String name,
+            @Nullable Object value) {
+        if (value != null) {
+            url.queryParam(name, "{" + name + "}");
+            values.put(name, value);
+        }
+    }
+
+    /**
+     * Only local addresses of the bank list are accepted, so the parameter cannot redirect elsewhere. Braces
+     * are refused too: the redirect would read them as URI template variables.
+     */
     static String safeReturnTo(@Nullable String returnTo) {
         if (returnTo == null || !returnTo.startsWith(LIST_PATH)) {
             return LIST_PATH;
         }
         String rest = returnTo.substring(LIST_PATH.length());
         boolean local = rest.isEmpty() || rest.startsWith("?");
-        return local && !returnTo.contains("\\") && !returnTo.contains("\r") && !returnTo.contains("\n")
-                ? returnTo : LIST_PATH;
+        boolean plain = returnTo.chars().noneMatch(c -> c == '\\' || c == '\r' || c == '\n' || c == '{' || c == '}');
+        return local && plain ? returnTo : LIST_PATH;
     }
 
     private static QuestionFilter withoutInvalid(QuestionFilter filter) {

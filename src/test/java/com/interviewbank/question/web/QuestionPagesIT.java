@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.interviewbank.AbstractPostgresIT;
 import com.interviewbank.TestDatabase;
 import jakarta.servlet.http.Cookie;
+import java.net.URI;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -266,6 +267,8 @@ class QuestionPagesIT extends AbstractPostgresIT {
                 .andExpect(redirectedUrl("/questions"));
         mockMvc.perform(post("/questions/{id}/restore", id).param("returnTo", "//example.com/questions"))
                 .andExpect(redirectedUrl("/questions"));
+        mockMvc.perform(post("/questions/{id}/withdraw", id).param("returnTo", "/questions?q={x}"))
+                .andExpect(redirectedUrl("/questions"));
     }
 
     @Test
@@ -285,6 +288,54 @@ class QuestionPagesIT extends AbstractPostgresIT {
         assertThat(firstText(render(get("/questions/{id}/edit", id).cookie(en)), "h1")).isEqualTo("Edit question");
         assertThat(render(get("/questions").cookie(en).param("q", "nothing")))
                 .contains("No question matches the filters.");
+    }
+
+    @Test
+    void pagingAndReturnLinksKeepAPlusInTheSearchPhrase() throws Exception {
+        for (int i = 1; i <= 21; i++) {
+            db.question("java", "Pytanie %02d o C++ i szablony".formatted(i)).insert();
+        }
+
+        String html = render(get("/questions").param("q", "C++").param("size", "20"));
+
+        assertThat(attr(tags(html, "a", "rel=\"next\"").getFirst(), "href")).isEqualTo("/questions?q=C%2B%2B&page=1");
+        assertThat(attr(tags(html, "input", "name=\"returnTo\"").getFirst(), "value")).isEqualTo("/questions?q=C%2B%2B");
+        String second = render(get(URI.create("/questions?q=C%2B%2B&page=1")));
+        assertThat(tags(second, "details", "class=\"question-card\"")).hasSize(1);
+    }
+
+    @Test
+    void pagingLinksKeepACustomPageSize() throws Exception {
+        for (int i = 1; i <= 7; i++) {
+            db.question("java", "Pytanie numer %02d o Javie".formatted(i)).insert();
+        }
+
+        String html = render(get("/questions").param("size", "5"));
+
+        assertThat(tags(html, "details", "class=\"question-card\"")).hasSize(5);
+        assertThat(attr(tags(html, "a", "rel=\"next\"").getFirst(), "href")).isEqualTo("/questions?size=5&page=1");
+    }
+
+    @Test
+    void invalidFilterAndPagingValuesAreIgnored() throws Exception {
+        db.question("java", "Czym jest klasa?").insert();
+        db.question("spring", "Jak działa proxy w Springu?").insert();
+
+        String html = render(get("/questions?difficulty=VERY_HARD&language=DE&page=-1&size=500"));
+
+        assertThat(tags(html, "details", "class=\"question-card\"")).hasSize(2);
+        assertThat(tags(html, "option", "value=\"\"", "selected")).isEmpty();
+    }
+
+    @Test
+    void questionFormLinksErrorsToFields() throws Exception {
+        String html = render(post("/questions").param("category", "java").param("text", "Za krotko")
+                .param("difficulty", "EASY").param("goodAnswerPoints", "").param("timeMinutes", "5"));
+
+        assertThat(tags(html, "textarea", "name=\"text\"", "aria-describedby=\"text-error\"")).hasSize(1);
+        assertThat(tags(html, "textarea", "name=\"goodAnswerPoints\"",
+                "aria-describedby=\"goodAnswerPoints-hint goodAnswerPoints-error\"")).hasSize(1);
+        assertThat(tags(html, "textarea", "name=\"redFlags\"", "aria-describedby=\"redFlags-hint\"")).hasSize(1);
     }
 
     private static MockHttpServletRequestBuilder validForm(MockHttpServletRequestBuilder request) {

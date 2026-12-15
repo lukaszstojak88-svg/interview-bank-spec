@@ -122,6 +122,8 @@ class CategoryPagesIT extends AbstractPostgresIT {
         assertThat(tags(html, "p", "id=\"slug-error\"")).hasSize(1);
         assertThat(tags(html, "p", "id=\"name-error\"")).hasSize(1);
         assertThat(tags(html, "input", "name=\"slug\"", "aria-invalid=\"true\"")).hasSize(1);
+        assertThat(tags(html, "input", "name=\"slug\"", "aria-describedby=\"slug-hint slug-error\"")).hasSize(1);
+        assertThat(tags(html, "input", "name=\"name\"", "aria-describedby=\"name-error\"")).hasSize(1);
     }
 
     @Test

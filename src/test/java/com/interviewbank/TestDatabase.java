@@ -20,10 +20,22 @@ public final class TestDatabase {
         this.jdbc = jdbc;
     }
 
-    /** Removes all questions and every category except the six seeded ones (FR-042 start state). */
+    /**
+     * Restores the FR-042 start state: no questions, only the six seeded categories with their seeded names
+     * (changeset 002) and no description, even if a test renamed one and failed before cleaning up.
+     */
     public void reset() {
         jdbc.update("delete from question");
         jdbc.update("delete from category where slug not in (" + SEEDED + ")");
+        jdbc.update("""
+                update category set description = null, name = case slug
+                    when 'java' then 'Java'
+                    when 'spring' then 'Spring'
+                    when 'sql' then 'SQL / PostgreSQL'
+                    when 'jpa' then 'JPA / Hibernate'
+                    when 'testing' then 'Testowanie'
+                    when 'architecture' then 'Architektura'
+                end""");
     }
 
     public long insertCategory(String slug, String name) {
