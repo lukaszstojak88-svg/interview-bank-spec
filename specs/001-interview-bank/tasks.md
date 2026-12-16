@@ -181,16 +181,16 @@ description: "Lista zadań implementacyjnych: Interview Bank"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T067 [P] [US4] Test `src/test/java/com/interviewbank/draw/service/MarkdownExporterTest.java`: snapshot na stałych danych dla nagłówków PL i EN (kategoria, trudność, czas, punkty, red flagi, pytania pogłębiające); treść pytań bez tłumaczenia; znaki specjalne Markdown w treści nie psują struktury
-- [ ] T068 [P] [US4] Test `src/test/java/com/interviewbank/draw/web/ExportIT.java`: `GET /api/question-sets/{id}/export?format=md|json` i `GET /sets/{id}/export.md|.json` → `Content-Disposition: attachment` z nazwą pliku, właściwy `Content-Type`, komplet pól; JSON ze stałymi kluczami niezależnymi od języka; niepoprawny `format` → 400; eksport po edycji pytania pokazuje aktualną treść (FR-006a)
-- [ ] T069 [P] [US4] Test `src/test/java/com/interviewbank/draw/web/PrintViewIT.java`: `sets/detail.html` ma przycisk drukowania i znaczniki klas ukrywanych w druku na nawigacji, przyciskach i formularzach; każde pytanie w kontenerze z klasą chronioną przed podziałem
+- [X] T067 [P] [US4] Test `src/test/java/com/interviewbank/draw/service/MarkdownExporterTest.java`: snapshot na stałych danych dla nagłówków PL i EN (kategoria, trudność, czas, punkty, red flagi, pytania pogłębiające); treść pytań bez tłumaczenia; znaki specjalne Markdown w treści nie psują struktury
+- [X] T068 [P] [US4] Test `src/test/java/com/interviewbank/draw/web/ExportIT.java`: `GET /api/question-sets/{id}/export?format=md|json` i `GET /sets/{id}/export.md|.json` → `Content-Disposition: attachment` z nazwą pliku, właściwy `Content-Type`, komplet pól; JSON ze stałymi kluczami niezależnymi od języka; niepoprawny `format` → 400; eksport po edycji pytania pokazuje aktualną treść (FR-006a)
+- [X] T069 [P] [US4] Test `src/test/java/com/interviewbank/draw/web/PrintViewIT.java`: `sets/detail.html` ma przycisk drukowania i znaczniki klas ukrywanych w druku na nawigacji, przyciskach i formularzach; każde pytanie w kontenerze z klasą chronioną przed podziałem
 
 ### Implementation for User Story 4
 
-- [ ] T070 [P] [US4] Utwórz `src/main/java/com/interviewbank/draw/service/export/{MarkdownExporter,JsonExporter}.java` (nagłówki Markdown z `MessageSource` w języku żądania; JSON z rekordu DTO; FR-022)
-- [ ] T071 [US4] Dodaj endpoint eksportu do `src/main/java/com/interviewbank/draw/web/QuestionSetApiController.java` i akcje `/sets/{id}/export.md`, `/sets/{id}/export.json` do `src/main/java/com/interviewbank/draw/web/SetPageController.java`
-- [ ] T072 [US4] Dodaj style `@media print` do `src/main/resources/static/css/app.css` (ukrycie nawigacji, przycisków i formularzy, czarny tekst na białym tle, `break-inside: avoid` dla pytania) oraz linki eksportu i przycisk „Drukuj” w `src/main/resources/templates/sets/detail.html` (FR-023)
-- [ ] T073 [US4] Dodaj klucze US4 do `src/main/resources/messages.properties` i `src/main/resources/messages_en.properties` (nagłówki eksportu, przyciski)
+- [X] T070 [P] [US4] Utwórz `src/main/java/com/interviewbank/draw/service/export/{MarkdownExporter,JsonExporter}.java` (nagłówki Markdown z `MessageSource` w języku żądania; JSON z rekordu DTO; FR-022)
+- [X] T071 [US4] Dodaj endpoint eksportu do `src/main/java/com/interviewbank/draw/web/QuestionSetApiController.java` i akcje `/sets/{id}/export.md`, `/sets/{id}/export.json` do `src/main/java/com/interviewbank/draw/web/SetPageController.java`
+- [X] T072 [US4] Dodaj style `@media print` do `src/main/resources/static/css/app.css` (ukrycie nawigacji, przycisków i formularzy, czarny tekst na białym tle, `break-inside: avoid` dla pytania) oraz linki eksportu i przycisk „Drukuj” w `src/main/resources/templates/sets/detail.html` (FR-023)
+- [X] T073 [US4] Dodaj klucze US4 do `src/main/resources/messages.properties` i `src/main/resources/messages_en.properties` (nagłówki eksportu, przyciski)
 
 **Checkpoint**: zestaw gotowy do użycia na rozmowie (SC-001)
 

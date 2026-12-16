@@ -11,11 +11,14 @@ public final class AppConsts {
         public static final String DRAW = "/draw";
         public static final String SET = "/sets/{id}";
         public static final String SET_REPLACE = "/sets/{id}/items/{questionId}/replace";
+        public static final String SET_EXPORT_MD = "/sets/{id}/export.md";
+        public static final String SET_EXPORT_JSON = "/sets/{id}/export.json";
         public static final String API_SETS = "/api/question-sets";
         public static final String API_SET_BY_ID = "/api/question-sets/{id}";
         public static final String API_DRAW = "/draw";
         public static final String API_ID = "/{id}";
         public static final String API_REPLACE = "/{id}/items/{questionId}/replace";
+        public static final String API_EXPORT = "/{id}/export";
         public static final String REDIRECT_SETS = "redirect:/sets/";
 
         private Paths() {

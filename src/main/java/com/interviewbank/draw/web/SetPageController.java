@@ -11,6 +11,10 @@ import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.draw.service.DrawService;
+import com.interviewbank.draw.service.export.ExportFormat;
+import com.interviewbank.draw.service.export.SetExportService;
+import java.util.Locale;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,11 +29,14 @@ public class SetPageController {
     private final DrawService draws;
     private final CategoryService categories;
     private final FlashMessages flash;
+    private final SetExportService exports;
 
-    public SetPageController(DrawService draws, CategoryService categories, FlashMessages flash) {
+    public SetPageController(DrawService draws, CategoryService categories, FlashMessages flash,
+            SetExportService exports) {
         this.draws = draws;
         this.categories = categories;
         this.flash = flash;
+        this.exports = exports;
     }
 
     @GetMapping(Paths.SET)
@@ -37,6 +44,17 @@ public class SetPageController {
         model.addAttribute(Attributes.SET, draws.get(id));
         model.addAttribute(Attributes.CATEGORY_NAMES, categories.namesBySlug());
         return Views.SET_DETAIL;
+    }
+
+    /** Markdown download; headings in the language of the interface (FR-022). */
+    @GetMapping(Paths.SET_EXPORT_MD)
+    public ResponseEntity<Object> exportMarkdown(@PathVariable long id, Locale locale) {
+        return Downloads.attachment(exports.export(id, ExportFormat.MD, locale));
+    }
+
+    @GetMapping(Paths.SET_EXPORT_JSON)
+    public ResponseEntity<Object> exportJson(@PathVariable long id, Locale locale) {
+        return Downloads.attachment(exports.export(id, ExportFormat.JSON, locale));
     }
 
     /**
