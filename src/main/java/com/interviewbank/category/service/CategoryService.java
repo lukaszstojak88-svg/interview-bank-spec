@@ -43,6 +43,13 @@ public class CategoryService {
      * All categories in creation order with counters of active questions (two queries in total). Used where every
      * category is needed: the REST list (contract: plain array) and the category choice in filters and forms.
      */
+    /** Names of all categories by slug, without question counters (e.g. to label questions of a set). */
+    public Map<String, String> namesBySlug() {
+        Map<String, String> names = new LinkedHashMap<>();
+        categories.findAllByOrderByIdAsc().forEach(category -> names.put(category.getSlug(), category.getName()));
+        return names;
+    }
+
     public List<CategoryResponse> list() {
         Map<Long, Map<Difficulty, Long>> counts = byCategory(questions.countActiveByCategoryAndDifficulty());
         return categories.findAllByOrderByIdAsc().stream()

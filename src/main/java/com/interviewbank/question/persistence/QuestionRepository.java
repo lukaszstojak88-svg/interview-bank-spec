@@ -1,5 +1,7 @@
 package com.interviewbank.question.persistence;
 
+import com.interviewbank.question.Difficulty;
+import com.interviewbank.question.Language;
 import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -48,6 +50,35 @@ public interface QuestionRepository extends JpaRepository<QuestionEntity, Long>,
     boolean existsByCategoryIdAndContentHashAndIdNot(Long categoryId, String contentHash, Long id);
 
     boolean existsByActiveTrue();
+
+    /** Questions with their categories, in any order; callers that need an order sort the result. */
+    @EntityGraph(attributePaths = "category")
+    List<QuestionEntity> findByIdIn(Collection<Long> ids);
+
+    /**
+     * Draw candidates (database.md §4): active questions in one language and the given categories, ordered by id so
+     * that a draw depends only on the seed and the state of the bank (research.md §4). With {@code skipUsed}, questions
+     * of saved sets are left out ({@code excludePreviouslyUsed}). Rows are {@code [id, category_id, difficulty]}.
+     */
+    @Query(value = """
+            select q.id, q.category_id, q.difficulty
+            from question q
+            where q.active and q.language = :language and q.category_id in (:categoryIds)
+              and (not :skipUsed or not exists (select 1 from question_set_item i where i.question_id = q.id))
+            order by q.id""", nativeQuery = true)
+    List<Object[]> findDrawCandidateRows(@Param("language") String language,
+            @Param("categoryIds") Collection<Long> categoryIds, @Param("skipUsed") boolean skipUsed);
+
+    default List<DrawCandidateRow> findDrawCandidates(Language language, Collection<Long> categoryIds,
+            boolean skipUsed) {
+        if (categoryIds.isEmpty()) {
+            return List.of();
+        }
+        return findDrawCandidateRows(language.name(), categoryIds, skipUsed).stream()
+                .map(row -> new DrawCandidateRow(((Number) row[0]).longValue(), ((Number) row[1]).longValue(),
+                        Difficulty.valueOf((String) row[2])))
+                .toList();
+    }
 
     /** Texts of the questions of a category, withdrawn included, newest first; the page limits how many. */
     @Query("""

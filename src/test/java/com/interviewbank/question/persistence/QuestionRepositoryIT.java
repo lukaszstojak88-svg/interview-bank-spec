@@ -244,6 +244,22 @@ class QuestionRepositoryIT extends AbstractPostgresIT {
     }
 
     @Test
+    void loadsQuestionsOfASetWithTheirCategoriesInOneQuery() {
+        long java = db.question("java", "Pytanie o Javę").insert();
+        long spring = db.question("spring", "Pytanie o Springa").insert();
+        long sql = db.question("sql", "Pytanie o SQL").insert();
+        entityManager.clear();
+        Statistics statistics = statistics();
+
+        List<String> names = questions.findByIdIn(List.of(sql, java, spring)).stream()
+                .map(q -> q.getCategory().getName()).toList();
+
+        assertThat(names).containsExactlyInAnyOrder("Java", "Spring", "SQL / PostgreSQL");
+        assertThat(statistics.getEntityFetchCount()).as("categories loaded one by one").isZero();
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+    }
+
+    @Test
     void categorySlugIsReadOnlyAndNameIsEditable() {
         CategoryEntity kafka = categories.saveAndFlush(new CategoryEntity("kafka", "Kafka", null));
         kafka.rename("Apache Kafka", "Kolejki i strumienie");

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'draw')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{set.title(${set.id().toString()})} + ' · ' + #{app.title.suffix}">Zestaw #18</title>
+</head>
+<body>
+<main id="content" class="page">
+    <div class="page-head">
+        <div class="page-head-text">
+            <h1 class="page-title" th:text="#{set.title(${set.id().toString()})}">Zestaw #18</h1>
+            <p class="page-lead"
+               th:text="#{set.meta(${set.actualCount()}, ${set.categories().size()}, ${set.totalMinutes()}, ${set.seed().toString()})}">
+                Pytania: 8 · kategorie: 6 · około 36 min · seed 42</p>
+            <p class="muted" th:text="#{set.language} + ' ' + #{${'language.' + set.language()}}">Język pytań: polski</p>
+        </div>
+        <a class="btn no-print" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <ol class="question-list set-items">
+        <li th:each="item : ${set.items()}" th:with="q=${item.question()}" class="card set-item"
+            th:attr="data-position=${item.position()},data-question=${q.id()}">
+            <div class="set-item-head">
+                <span class="set-item-position" th:text="${item.position()} + '.'">1.</span>
+                <span th:replace="~{fragments/badges :: category(${categoryNames.get(q.category())})}"></span>
+                <h2 class="question-text" th:lang="${#strings.toLowerCase(q.language())}" th:text="${q.text()}">
+                    Czym różni się HashMap od ConcurrentHashMap?</h2>
+                <span th:replace="~{fragments/badges :: difficulty(${q.difficulty()})}"></span>
+                <th:block th:unless="${q.active()}"><span th:replace="~{fragments/badges :: inactive}"></span></th:block>
+                <span class="question-meta" th:text="#{question.minutes(${q.timeMinutes()})}">4 min</span>
+            </div>
+            <div th:replace="~{fragments/question-card :: criteria(${q})}"></div>
+            <form class="inline-form" method="post"
+                  th:action="@{/sets/{id}/items/{questionId}/replace(id=${set.id()},questionId=${q.id()})}">
+                <button type="submit" class="btn"
+                        th:attr="aria-label=#{set.replace.label(${item.position()})}"
+                        th:text="#{set.replace}">Podmień</button>
+            </form>
+        </li>
+    </ol>
+
+    <p class="muted" th:text="#{set.saved(${'/sets/' + set.id()})}">Zestaw zapisany. Stały adres: /sets/18</p>
+</main>
+</body>
+</html>

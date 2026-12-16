@@ -18,6 +18,10 @@ import com.interviewbank.question.web.dto.QuestionResponse;
 import com.interviewbank.question.web.dto.UpdateQuestionRequest;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -63,6 +67,16 @@ public class QuestionService {
 
     public QuestionResponse get(long id) {
         return toResponse(find(id));
+    }
+
+    /**
+     * Questions with the given ids, withdrawn ones included, in the order of {@code ids} (a set keeps its order);
+     * one query with the categories.
+     */
+    public List<QuestionResponse> getAll(List<Long> ids) {
+        Map<Long, QuestionEntity> byId = questions.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(QuestionEntity::getId, Function.identity()));
+        return ids.stream().map(byId::get).filter(Objects::nonNull).map(QuestionService::toResponse).toList();
     }
 
     /** The language of a question in a saved set cannot change (FR-006a). */

@@ -38,6 +38,7 @@ class MigrationsIT extends AbstractPostgresIT {
     @Test
     void recordsChangesetsInLiquibaseLog() {
         assertThat(jdbc.queryForList("select id from databasechangelog", String.class))
-                .contains("001-create-category", "001-create-question", "002-seed-categories", "003-id-sequences");
+                .contains("001-create-category", "001-create-question", "002-seed-categories", "003-id-sequences",
+                        "004-create-question-set");
     }
 }

@@ -3,6 +3,7 @@ package com.interviewbank;
 import com.interviewbank.question.service.ContentHasher;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -25,6 +26,7 @@ public final class TestDatabase {
      * (changeset 002) and no description, even if a test renamed one and failed before cleaning up.
      */
     public void reset() {
+        jdbc.update("delete from question_set");
         jdbc.update("delete from question");
         jdbc.update("delete from category where slug not in (" + SEEDED + ")");
         jdbc.update("""
@@ -49,6 +51,25 @@ public final class TestDatabase {
 
     public QuestionRow question(String categorySlug, String text) {
         return new QuestionRow(categorySlug, text);
+    }
+
+    /** Saves a question set with the given questions at positions 1..n (language PL, seed 1). */
+    public long insertSet(long... questionIds) {
+        long setId = jdbc.queryForObject("""
+                insert into question_set (params, seed, requested_count)
+                values ('{"language": "PL"}'::jsonb, 1, ?) returning id""", Long.class, questionIds.length);
+        for (int i = 0; i < questionIds.length; i++) {
+            jdbc.update("insert into question_set_item (question_set_id, question_id, position) values (?, ?, ?)",
+                    setId, questionIds[i], i + 1);
+        }
+        return setId;
+    }
+
+    /** Question ids of a set in the order of their positions. */
+    public List<Long> setQuestionIds(long setId) {
+        return jdbc.queryForList(
+                "select question_id from question_set_item where question_set_id = ? order by position",
+                Long.class, setId);
     }
 
     public long countQuestions() {
