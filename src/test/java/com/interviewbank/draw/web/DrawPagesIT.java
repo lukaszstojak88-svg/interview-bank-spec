@@ -165,6 +165,8 @@ class DrawPagesIT extends AbstractPostgresIT {
 
         assertThat(html).contains(
                 "Bank nie zawiera pytań spełniających warunki losowania. Dodaj lub wygeneruj pytania.");
+        assertThat(html).as("no field is marked, so no 'correct the marked fields' title")
+                .doesNotContain("Popraw zaznaczone pola");
         assertThat(tags(html, "option", "value=\"EN\"", "selected")).hasSize(1);
     }
 
