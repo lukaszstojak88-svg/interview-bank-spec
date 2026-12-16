@@ -9,6 +9,7 @@ public final class AppConsts {
     /** URL paths and redirects. */
     public static final class Paths {
         public static final String DRAW = "/draw";
+        public static final String SETS = "/sets";
         public static final String SET = "/sets/{id}";
         public static final String SET_REPLACE = "/sets/{id}/items/{questionId}/replace";
         public static final String SET_EXPORT_MD = "/sets/{id}/export.md";
@@ -29,6 +30,7 @@ public final class AppConsts {
     public static final class Views {
         public static final String DRAW_FORM = "draw/form";
         public static final String SET_DETAIL = "sets/detail";
+        public static final String SET_LIST = "sets/list";
 
         private Views() {
         }
@@ -43,6 +45,9 @@ public final class AppConsts {
         public static final String BANK_EMPTY = "bankEmpty";
         public static final String DIFFICULTIES = "difficulties";
         public static final String LANGUAGES = "languages";
+        public static final String PAGE = "page";
+        public static final String PREV_URL = "prevUrl";
+        public static final String NEXT_URL = "nextUrl";
 
         private Attributes() {
         }

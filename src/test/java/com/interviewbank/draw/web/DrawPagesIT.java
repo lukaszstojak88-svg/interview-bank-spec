@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.interviewbank.AbstractPostgresIT;
 import com.interviewbank.TestDatabase;
 import jakarta.servlet.http.Cookie;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -155,6 +157,23 @@ class DrawPagesIT extends AbstractPostgresIT {
 
         assertThat(tags(html, "p", "id=\"difficultyDistribution-error\"")).hasSize(1);
         assertThat(html).contains("Suma rozkładu trudności musi być równa liczbie pytań.");
+    }
+
+    @Test
+    void eachCategoryCheckboxIsDirectlyFollowedByItsLabel() throws Exception {
+        db.question("java", "Czym jest JVM?").insert();
+
+        String html = render(get("/draw"));
+
+        // the chip is highlighted with input:checked + label, so nothing may stand between them
+        Matcher chips = Pattern
+                .compile("<input type=\"checkbox\" class=\"choice-input\"[^>]*id=\"(categories\\d+)\"[^>]*>\\s*<label class=\"choice\" for=\"\\1\"")
+                .matcher(html);
+        int count = 0;
+        while (chips.find()) {
+            count++;
+        }
+        assertThat(count).isEqualTo(6);
     }
 
     @Test

@@ -15,6 +15,7 @@ Wygląd i układ: według makiet; tokeny, struktura szablonów, dostępność i 
 | `GET /questions/{id}/edit`, `POST /questions/{id}/edit` Δ | edycja; pole języka aktywne tylko dla pytania spoza zapisanych zestawów, inaczej tylko do odczytu z wyjaśnieniem | brak makiety, styl jak `new` |
 | `POST /questions/{id}/withdraw`, `POST /questions/{id}/restore` Δ | wycofanie i przywrócenie (POST, PRG) | 02 |
 | `GET /draw`, `POST /draw` | formularz i losowanie → `/sets/{id}`; wybór języka zestawu PL/EN (domyślnie język interfejsu), zestaw jednojęzyczny Δ | 03 · `draw/form.html` |
+| `GET /sets?page=n` Δ | lista zapisanych zestawów od najnowszego, po 20 na stronę; niepoprawny numer strony = pierwsza strona; pozycja „Zestawy” w nawigacji (FR-023a) | brak makiety · `sets/list.html` |
 | `GET /sets/{id}` | zestaw (z językiem treści); wersja do druku przez `@media print`; przycisk „Trenuj na tym zestawie” Δ (formularz `POST /practice` z `questionSetId`, ukryty w druku) | 03 · `sets/detail.html` |
 | `POST /sets/{id}/items/{questionId}/replace` | podmiana (ta sama kategoria, trudność i język Δ), PRG | 03 |
 | `GET /sets/{id}/export.md`, `/export.json` | pobranie pliku | |

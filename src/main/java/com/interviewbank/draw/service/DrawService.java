@@ -7,12 +7,15 @@ import com.interviewbank.common.exception.ConflictException;
 import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import com.interviewbank.common.i18n.ContentLanguageResolver;
+import com.interviewbank.common.web.PageResponse;
 import com.interviewbank.draw.persistence.DrawParams;
 import com.interviewbank.draw.persistence.QuestionSetEntity;
 import com.interviewbank.draw.persistence.QuestionSetRepository;
+import com.interviewbank.draw.persistence.SetSummaryRow;
 import com.interviewbank.draw.service.DrawStrategy.Candidate;
 import com.interviewbank.draw.web.dto.DrawRequest;
 import com.interviewbank.draw.web.dto.QuestionSetResponse;
+import com.interviewbank.draw.web.dto.QuestionSetSummary;
 import com.interviewbank.question.Language;
 import com.interviewbank.question.persistence.DrawCandidateRow;
 import com.interviewbank.question.persistence.QuestionEntity;
@@ -29,6 +32,7 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,6 +105,11 @@ public class DrawService {
         return toResponse(set, warningTexts(result.warnings(), chosen));
     }
 
+    /** Saved sets, newest first; a page past the end is empty. */
+    public PageResponse<QuestionSetSummary> list(int page, int size) {
+        return PageResponse.of(sets.findSummaries(PageRequest.of(page, size)), DrawService::toSummary);
+    }
+
     /** A saved set with the current content of its questions (FR-006a). */
     public QuestionSetResponse get(long id) {
         return toResponse(find(id), null);
@@ -138,6 +147,11 @@ public class DrawService {
             throw new ConflictException(Messages.ERROR_SET_REPLACE_CONFLICT);
         }
         return toResponse(set, null);
+    }
+
+    private static QuestionSetSummary toSummary(SetSummaryRow row) {
+        return new QuestionSetSummary(row.getId(), row.getCreatedAt(), Language.valueOf(row.getLanguage()),
+                row.getQuestionCount(), row.getTotalMinutes(), row.getCategoryNames());
     }
 
     private QuestionSetEntity find(long id) {

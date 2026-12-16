@@ -17,6 +17,9 @@ spring:
     fallback-to-system-locale: false
   thymeleaf:
     cache: true
+    # the "_field" marker of th:field checkboxes goes before the checkbox, so a label can follow it directly
+    # (category chips of the draw form are styled with input:checked + label)
+    render-hidden-markers-before-checkboxes: true
 
 springdoc:
   api-docs:
