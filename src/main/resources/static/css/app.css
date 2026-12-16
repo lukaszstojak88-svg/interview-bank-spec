@@ -257,7 +257,7 @@ fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: colu
 }
 
 /* US5: practice (mockups 04-06) */
-.practice-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.practice-layout { display: flex; flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .practice-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .practice-side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .practice-card { padding: 28px; gap: 16px; }
