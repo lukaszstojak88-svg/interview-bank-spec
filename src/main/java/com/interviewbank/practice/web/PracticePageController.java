@@ -9,6 +9,7 @@ import com.interviewbank.common.i18n.ContentLanguageResolver;
 import com.interviewbank.common.ratelimit.ClientIpResolver;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
+import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.draw.web.dto.DrawRequest;
 import com.interviewbank.draw.web.form.DrawForm;
 import com.interviewbank.practice.service.PracticeService;
@@ -92,8 +93,10 @@ public class PracticePageController {
         try {
             return redirectToCurrent(practice.start(new StartSessionRequest(null, request)));
         } catch (UnprocessableException e) {
+            RequestLog.handled(e);
             result.reject("no-questions", flash.text(e.getMessageKey(), e.getArgs()));
         } catch (NotFoundException e) {
+            RequestLog.handled(e);
             result.rejectValue("categories", "not-found", flash.text(e.getMessageKey(), e.getArgs()));
         }
         return startView(model);
@@ -142,6 +145,7 @@ public class PracticePageController {
             practice.answerFor(clientIp.resolve(request), sessionId, item.questionId(), text);
             return redirect(session, n, "/feedback");
         } catch (ConflictException e) {
+            RequestLog.handled(e);
             if ("error.practice.already-answered".equals(e.getMessageKey())) {
                 return redirect(session, n, "/feedback");
             }
@@ -149,6 +153,7 @@ public class PracticePageController {
         } catch (SessionNotFoundException e) {
             throw e;
         } catch (ApplicationException e) {
+            RequestLog.handled(e);
             // AI unavailable (503) or failed (502): nothing was saved, the question can be answered again
             keepAnswer(redirect, e, text);
         }
@@ -189,7 +194,8 @@ public class PracticePageController {
 
     /** Unknown, expired and malformed session ids all show the same page (FR-024b, research.md D18). */
     @ExceptionHandler(SessionNotFoundException.class)
-    ModelAndView sessionNotFound() {
+    ModelAndView sessionNotFound(SessionNotFoundException ex) {
+        RequestLog.handled(HttpStatus.NOT_FOUND, ex);
         return new ModelAndView("error/session-expired", HttpStatus.NOT_FOUND);
     }
 

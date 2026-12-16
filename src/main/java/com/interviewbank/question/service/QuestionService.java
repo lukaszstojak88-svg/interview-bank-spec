@@ -23,6 +23,9 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -33,6 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class QuestionService {
+
+    private static final Logger log = LoggerFactory.getLogger(QuestionService.class);
 
     private static final String NOT_FOUND = "error.question.not-found";
     private static final String DUPLICATE = "error.question.duplicate";
@@ -108,7 +113,12 @@ public class QuestionService {
         QuestionEntity question = new QuestionEntity(category, language, text, request.difficulty(),
                 clean(request.goodAnswerPoints()), clean(request.redFlags()), clean(request.followUps()),
                 request.timeMinutes(), source, hash);
-        return toResponse(saveAndFlush(question));
+        QuestionResponse created = toResponse(saveAndFlush(question));
+        // generated questions are summarized by QuestionGenerationService, one line per batch
+        log.atLevel(source == QuestionSource.MANUAL ? Level.INFO : Level.DEBUG)
+                .log("question created id={} category={} language={} source={}", created.id(), category.getSlug(),
+                        language, source);
+        return created;
     }
 
     /** Edits the content; the category never changes, the language only outside saved sets (FR-006a). */
@@ -126,13 +136,16 @@ public class QuestionService {
         }
         question.edit(text, request.difficulty(), clean(request.goodAnswerPoints()), clean(request.redFlags()),
                 clean(request.followUps()), request.timeMinutes(), language, hash, Instant.now());
-        return toResponse(saveAndFlush(question));
+        QuestionResponse updated = toResponse(saveAndFlush(question));
+        log.info("question updated id={} language={}", id, language);
+        return updated;
     }
 
     @Transactional
     public QuestionResponse withdraw(long id) {
         QuestionEntity question = find(id);
         question.withdraw();
+        log.info("question withdrawn id={}", id);
         return toResponse(question);
     }
 
@@ -140,6 +153,7 @@ public class QuestionService {
     public QuestionResponse restore(long id) {
         QuestionEntity question = find(id);
         question.restore();
+        log.info("question restored id={}", id);
         return toResponse(question);
     }
 

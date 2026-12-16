@@ -8,6 +8,7 @@ import com.interviewbank.common.i18n.ContentLanguageResolver;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
 import com.interviewbank.common.web.PageResponse;
+import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.question.Difficulty;
 import com.interviewbank.question.Language;
 import com.interviewbank.question.service.QuestionService;
@@ -86,8 +87,10 @@ public class QuestionPageController {
             flash.success(redirect, "question.created");
             return redirectToCategory(created);
         } catch (ConflictException e) {
+            RequestLog.handled(e);
             result.rejectValue("text", "duplicate", flash.text(e.getMessageKey(), e.getArgs()));
         } catch (NotFoundException e) {
+            RequestLog.handled(e);
             result.rejectValue("category", "not-found", flash.text(e.getMessageKey(), e.getArgs()));
         }
         return newView(model);
@@ -116,6 +119,7 @@ public class QuestionPageController {
             flash.success(redirect, "question.updated");
             return redirectToCategory(updated);
         } catch (ConflictException e) {
+            RequestLog.handled(e);
             result.rejectValue("text", "duplicate", flash.text(e.getMessageKey(), e.getArgs()));
             return editView(current, model);
         }

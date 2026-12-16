@@ -2,6 +2,7 @@ package com.interviewbank.common.ratelimit;
 
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FlashMessages.FlashMessage;
+import com.interviewbank.common.web.RequestLog;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -33,6 +36,8 @@ import org.springframework.web.util.UrlPathHelper;
  */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
 
     /** POST paths that call the AI. Skipping a practice question does not call the AI and is not limited. */
     static final Map<String, RateLimitedOperation> LIMITED_PATHS = Map.of(
@@ -70,6 +75,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
+        log.warn("rate limit exceeded operation={} route={} retryAfterSeconds={}", operation,
+                RequestLog.route(request), decision.retryAfterSeconds());
         Locale locale = localeResolver.resolveLocale(request);
         String text = messages.getMessage("error.rate-limit", new Object[] {decision.retryAfterSeconds()}, locale);
         if (path(request).startsWith("/api/")) {

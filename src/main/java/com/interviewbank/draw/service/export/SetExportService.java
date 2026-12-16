@@ -5,11 +5,15 @@ import com.interviewbank.draw.service.DrawService;
 import com.interviewbank.draw.web.dto.QuestionSetResponse;
 import java.util.Locale;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /** Export of a saved set with the current content of its questions and categories (FR-022, FR-006a). */
 @Service
 public class SetExportService {
+
+    private static final Logger log = LoggerFactory.getLogger(SetExportService.class);
 
     private static final String FILENAME = "question-set-%d.%s";
 
@@ -34,6 +38,7 @@ public class SetExportService {
             case MD -> markdown.export(set, names, locale);
             case JSON -> json.export(set, names);
         };
+        log.debug("question set exported set={} format={} questions={}", setId, format, set.items().size());
         return new ExportFile(FILENAME.formatted(setId, format.extension()), format, body);
     }
 }

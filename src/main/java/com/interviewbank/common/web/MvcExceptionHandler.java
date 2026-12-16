@@ -30,6 +30,7 @@ public class MvcExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
     ModelAndView notFound(NotFoundException ex) {
+        RequestLog.handled(HttpStatus.NOT_FOUND, ex);
         ModelAndView view = new ModelAndView("error/404", HttpStatus.NOT_FOUND);
         view.addObject("errorText", text(ex));
         return view;
@@ -46,6 +47,7 @@ public class MvcExceptionHandler {
     }
 
     private ModelAndView errorPage(HttpStatus status, ApplicationException ex) {
+        RequestLog.handled(status, ex);
         ModelAndView view = new ModelAndView("error/500", status);
         view.addObject("errorText", text(ex));
         return view;

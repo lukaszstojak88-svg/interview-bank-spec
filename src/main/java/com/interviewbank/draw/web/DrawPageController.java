@@ -10,6 +10,7 @@ import com.interviewbank.common.exception.UnprocessableException;
 import com.interviewbank.common.i18n.ContentLanguageResolver;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
+import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.draw.service.DrawService;
 import com.interviewbank.draw.web.dto.DrawRequest;
 import com.interviewbank.draw.web.dto.QuestionSetResponse;
@@ -66,8 +67,10 @@ public class DrawPageController {
             set.warnings().forEach(warning -> flash.warningText(redirect, warning));
             return Paths.REDIRECT_SETS + set.id();
         } catch (UnprocessableException e) {
+            RequestLog.handled(e);
             result.reject(ErrorCodes.NO_QUESTIONS, flash.text(e.getMessageKey(), e.getArgs()));
         } catch (NotFoundException e) {
+            RequestLog.handled(e);
             result.rejectValue("categories", ErrorCodes.NOT_FOUND, flash.text(e.getMessageKey(), e.getArgs()));
         }
         return view(model);

@@ -11,6 +11,7 @@ import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.PageResponse;
+import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.draw.service.DrawService;
 import com.interviewbank.draw.service.export.ExportFormat;
 import com.interviewbank.draw.service.export.SetExportService;
@@ -87,6 +88,7 @@ public class SetPageController {
             draws.replace(id, questionId);
             flash.success(redirect, Messages.SET_REPLACED);
         } catch (UnprocessableException | NotFoundException | ConflictException e) {
+            RequestLog.handled(e);
             error(redirect, e);
         }
         return Paths.REDIRECT_SETS + id;

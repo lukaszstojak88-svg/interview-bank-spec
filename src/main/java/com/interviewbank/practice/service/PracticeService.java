@@ -169,8 +169,10 @@ public class PracticeService {
     public AnswerResultResponse skip(String publicId, long questionId) {
         Context context = load(publicId);
         QuestionSetResponse.Item item = context.open(questionId);
-        return toResult(save(context, PracticeAnswerEntity.skipped(context.session().getId(), questionId,
-                item.position(), clock.instant())));
+        PracticeAnswerEntity saved = save(context, PracticeAnswerEntity.skipped(context.session().getId(), questionId,
+                item.position(), clock.instant()));
+        log.debug("practice question skipped session={} position={}", context.session().getId(), item.position());
+        return toResult(saved);
     }
 
     /** Summary of the answers given so far (FR-030). */
@@ -217,6 +219,8 @@ public class PracticeService {
                 .sorted(Comparator.comparingInt(SessionSummaryResponse.CategoryScore::score).reversed())
                 .toList();
         int skipped = (int) context.answers().stream().filter(a -> a.getStatus() == AnswerStatus.SKIPPED).count();
+        log.debug("practice summary session={} completed={} of={} skipped={}", context.session().getId(),
+                context.answers().size(), context.set().items().size(), skipped);
         return new SessionSummaryResponse(context.session().getPublicId(), context.set().id(),
                 context.set().items().size(), context.answers().size(), skipped, averageOrNull(context.answers()),
                 covered, total, List.copyOf(redFlags), byCategory, List.copyOf(lines), List.copyOf(topics));

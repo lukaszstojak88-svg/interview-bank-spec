@@ -30,6 +30,8 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -44,6 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class DrawService {
+
+    private static final Logger log = LoggerFactory.getLogger(DrawService.class);
 
     /** Seeds chosen by the system stay below this bound: short enough to type in and exact in JavaScript. */
     private static final long SEED_BOUND = 1_000_000_000L;
@@ -102,6 +106,9 @@ public class DrawService {
         DrawParams params = new DrawParams(slugs, request.difficultyDistribution(), excluded, skipUsed, language);
         QuestionSetEntity set = sets.save(new QuestionSetEntity(params, seed, request.totalCount(),
                 result.questionIds()));
+        log.info("question set drawn set={} language={} categories={} requested={} drawn={} warnings={}",
+                set.getId(), language, slugs.isEmpty() ? "all" : slugs, request.totalCount(),
+                result.questionIds().size(), result.warnings().size());
         return toResponse(set, warningTexts(result.warnings(), chosen));
     }
 
@@ -139,13 +146,15 @@ public class DrawService {
         if (options.isEmpty()) {
             throw new UnprocessableException(Messages.ERROR_SET_NO_REPLACEMENT);
         }
-        set.replace(questionId, options.get(ThreadLocalRandom.current().nextInt(options.size())));
+        long replacement = options.get(ThreadLocalRandom.current().nextInt(options.size()));
+        set.replace(questionId, replacement);
         try {
             sets.flush();
         } catch (DataIntegrityViolationException e) {
             // another replacement in the same set took this question a moment earlier (uq_set_question)
             throw new ConflictException(Messages.ERROR_SET_REPLACE_CONFLICT);
         }
+        log.info("question replaced in set set={} question={} replacement={}", setId, questionId, replacement);
         return toResponse(set, null);
     }
 

@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,12 +23,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class AnswerEvaluationValidator {
 
+    private static final Logger log = LoggerFactory.getLogger(AnswerEvaluationValidator.class);
+
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     /** @throws ClaudeResponseInvalidException when the points do not match the criteria */
     public EvaluationSnapshot validate(AnswerEvaluation evaluation, List<String> criteria, List<String> redFlags) {
         List<PointAssessment> points = evaluation.points();
         if (points.size() != criteria.size() || points.stream().anyMatch(p -> p == null || p.status() == null)) {
+            // counts only: the model's wording may quote the candidate's answer (FR-040)
+            log.warn("answer evaluation rejected expectedPoints={} returnedPoints={} withoutStatus={}",
+                    criteria.size(), points.size(), points.stream().filter(p -> p == null || p.status() == null).count());
             throw new ClaudeResponseInvalidException("points do not match the criteria: expected " + criteria.size()
                     + ", got " + points.size());
         }

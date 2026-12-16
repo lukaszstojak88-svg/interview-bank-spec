@@ -245,6 +245,7 @@ description: "Lista zadań implementacyjnych: Interview Bank"
 - [ ] T095 Uzupełnij `README.md`: funkcje, interfejs PL/EN i ciasteczko `lang`, limity, retencja sesji, struktura pakietów, testy i profil `live`, znane ograniczenia
 - [ ] T096 Uruchom `./mvnw -B -ntp verify` i sprawdź próg JaCoCo dla `question`, `draw`, `practice`, `claude`; brakujące pokrycie uzupełnij sensownymi testami, nie sztucznymi (test.md §5); błędów nie obchodź osłabianiem testów (konstytucja III)
 - [ ] T098 [P] Test `src/test/java/com/interviewbank/PerformanceSmokeIT.java` (Testcontainers): 5000 pytań wstawionych hurtowo, 20 losowań po 20 pytań i 20 stron banku z filtrami; mierzony czas serwisu, 95% wywołań poniżej 500 ms (plan.md „Performance Goals”); próg w konfiguracji testu z zapasem dla CI (research.md D20)
+- [X] T099 [P] Logi aplikacji (FR-040a): JSON ECS w `application.yml` (`logging.structured.format.console`, bez nowej zależności), `common/web/RequestLoggingFilter.java` (linia na żądanie, `requestId` w MDC), `common/web/RequestLog.java` (obsłużone błędy z handlerów i kontrolerów MVC, trasa bez identyfikatorów), logi w serwisach, filtrze limitów i walidatorze oceny; testy `RequestLogTest`, `LoggingIT`
 - [ ] T097 Przejdź scenariusze 1–11 z `specs/001-interview-bank/quickstart.md` (`docker compose up --build`, z wyłączonym JS w przeglądarce dla ekranów z makiet) i zapisz wynik oraz ewentualne odstępstwa od makiet do zatwierdzenia przez użytkownika (konstytucja II)
 
 ---
