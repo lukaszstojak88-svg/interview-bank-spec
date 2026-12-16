@@ -50,6 +50,11 @@ public class FlashMessages {
         add(attributes, ATTRIBUTE, Level.ERROR, key, args);
     }
 
+    /** A warning whose text is already resolved in the request language. */
+    public void warningText(RedirectAttributes attributes, String text) {
+        addText(attributes, ATTRIBUTE, Level.WARNING, text);
+    }
+
     /** An error shown next to the form of an AI operation. */
     public void formError(RedirectAttributes attributes, String key, Object... args) {
         add(attributes, FORM_ATTRIBUTE, Level.ERROR, key, args);
@@ -59,13 +64,17 @@ public class FlashMessages {
         return messages.getMessage(key, args, LocaleContextHolder.getLocale());
     }
 
-    @SuppressWarnings("unchecked")
     private void add(RedirectAttributes attributes, String attribute, Level level, String key, Object... args) {
+        addText(attributes, attribute, level, text(key, args));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void addText(RedirectAttributes attributes, String attribute, Level level, String text) {
         List<FlashMessage> list = (List<FlashMessage>) attributes.getFlashAttributes().get(attribute);
         if (list == null) {
             list = new ArrayList<>();
             attributes.addFlashAttribute(attribute, list);
         }
-        list.add(new FlashMessage(level, text(key, args)));
+        list.add(new FlashMessage(level, text));
     }
 }

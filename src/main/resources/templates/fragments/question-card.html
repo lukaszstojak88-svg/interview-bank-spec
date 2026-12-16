@@ -16,28 +16,7 @@
             4 min · wygenerowane przez AI</span>
     </summary>
     <div class="question-body">
-        <div class="criteria" th:lang="${#strings.toLowerCase(q.language())}">
-            <div class="criteria-block">
-                <h3 class="criteria-title" th:text="#{question.good-answer}">Dobra odpowiedź zawiera</h3>
-                <ul>
-                    <li th:each="point : ${q.goodAnswerPoints()}" th:text="${point}">punkt</li>
-                </ul>
-            </div>
-            <div class="criteria-block">
-                <h3 class="criteria-title" th:text="#{question.red-flags}">Red flagi</h3>
-                <ul th:unless="${q.redFlags().isEmpty()}">
-                    <li th:each="flag : ${q.redFlags()}" th:text="${flag}">red flaga</li>
-                </ul>
-                <p class="muted" th:if="${q.redFlags().isEmpty()}" th:text="#{question.none}">brak</p>
-            </div>
-            <div class="criteria-block">
-                <h3 class="criteria-title" th:text="#{question.follow-ups}">Pytania pogłębiające</h3>
-                <ul th:unless="${q.followUps().isEmpty()}">
-                    <li th:each="followUp : ${q.followUps()}" th:text="${followUp}">pytanie</li>
-                </ul>
-                <p class="muted" th:if="${q.followUps().isEmpty()}" th:text="#{question.none}">brak</p>
-            </div>
-        </div>
+        <div th:replace="~{fragments/question-card :: criteria(${q})}"></div>
         <div class="btn-row">
             <a class="btn" th:href="@{/questions/{id}/edit(id=${q.id()})}" th:text="#{button.edit}">Edytuj</a>
             <form th:if="${q.active()}" class="inline-form" method="post"
@@ -53,5 +32,29 @@
         </div>
     </div>
 </details>
+
+<!--/* Criteria of a question (good answer, red flags, follow-ups), in the language of the question. */-->
+<div th:fragment="criteria(q)" class="criteria" th:lang="${#strings.toLowerCase(q.language())}">
+    <div class="criteria-block">
+        <h3 class="criteria-title" th:text="#{question.good-answer}">Dobra odpowiedź zawiera</h3>
+        <ul>
+            <li th:each="point : ${q.goodAnswerPoints()}" th:text="${point}">punkt</li>
+        </ul>
+    </div>
+    <div class="criteria-block">
+        <h3 class="criteria-title" th:text="#{question.red-flags}">Red flagi</h3>
+        <ul th:unless="${q.redFlags().isEmpty()}">
+            <li th:each="flag : ${q.redFlags()}" th:text="${flag}">red flaga</li>
+        </ul>
+        <p class="muted" th:if="${q.redFlags().isEmpty()}" th:text="#{question.none}">brak</p>
+    </div>
+    <div class="criteria-block">
+        <h3 class="criteria-title" th:text="#{question.follow-ups}">Pytania pogłębiające</h3>
+        <ul th:unless="${q.followUps().isEmpty()}">
+            <li th:each="followUp : ${q.followUps()}" th:text="${followUp}">pytanie</li>
+        </ul>
+        <p class="muted" th:if="${q.followUps().isEmpty()}" th:text="#{question.none}">brak</p>
+    </div>
+</div>
 </body>
 </html>

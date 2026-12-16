@@ -5,7 +5,9 @@
        Summary: th:replace="~{fragments/form-errors :: summary}"
        One field: th:replace="~{fragments/form-errors :: field('text')}" renders <p id="text-error">. */-->
 <div th:fragment="summary" th:if="${#fields.hasErrors('*')}" class="flash flash-error" role="alert">
-    <span class="flash-title" th:text="#{form.errors.title}">Popraw zaznaczone pola</span>
+    <!--/* '*' covers field and global errors; the title points to marked fields, so only when a field has one */-->
+    <span class="flash-title" th:if="${#fields.errors('*').size() > #fields.globalErrors().size()}"
+          th:text="#{form.errors.title}">Popraw zaznaczone pola</span>
     <span th:each="error : ${#fields.globalErrors()}" th:text="${error}">Błąd</span>
 </div>
 
