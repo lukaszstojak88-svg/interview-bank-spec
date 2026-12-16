@@ -19,6 +19,10 @@
                th:text="#{set.export.md}">Pobierz Markdown</a>
             <a class="btn no-print" th:href="@{/sets/{id}/export.json(id=${set.id()})}" download
                th:text="#{set.export.json}">Pobierz JSON</a>
+            <form class="inline-form no-print" method="post" th:action="@{/practice}">
+                <input type="hidden" name="questionSetId" th:value="${set.id()}">
+                <button type="submit" class="btn btn-primary no-print" th:text="#{set.practice}">Trenuj na tym zestawie</button>
+            </form>
             <a class="btn no-print" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
             <a class="btn no-print" th:href="@{/sets}" th:text="#{set.back-to-list}">Wszystkie zestawy</a>
         </div>

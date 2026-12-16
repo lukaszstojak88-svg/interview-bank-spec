@@ -5,6 +5,7 @@ import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
 import com.interviewbank.claude.exception.ClaudeUnavailableException;
 import com.interviewbank.common.exception.ApplicationException;
 import com.interviewbank.common.exception.ConflictException;
+import com.interviewbank.common.exception.InvalidRequestException;
 import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import java.util.List;
@@ -47,6 +48,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     ResponseEntity<Object> notFound(NotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, ex);
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    ResponseEntity<Object> invalid(InvalidRequestException ex) {
+        return problem(HttpStatus.BAD_REQUEST, ex);
     }
 
     @ExceptionHandler(ConflictException.class)

@@ -82,10 +82,11 @@ class LocaleSwitchIT extends AbstractPostgresIT {
         String switcher = html.substring(start, html.indexOf("</nav>", start));
         assertThat(switcher).as("switcher works without JavaScript")
                 .doesNotContain("<script").doesNotContainPattern("\\son[a-z]+=");
-        // the layout loads only optional extras (submit-button lock of AI forms, FR-012; print button, FR-023),
+        // the layout loads only optional extras (submit-button lock of AI forms, FR-012; print button, FR-023;
+        // answer length counter, FR-026),
         // none of them for the switcher
         assertThat(tags(html, "script")).extracting(tag -> attr(tag, "src"))
-                .containsExactlyInAnyOrder("/js/submit-lock.js", "/js/print.js");
+                .containsExactlyInAnyOrder("/js/submit-lock.js", "/js/print.js", "/js/char-counter.js");
     }
 
     @Test
