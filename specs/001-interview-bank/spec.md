@@ -195,6 +195,7 @@ Kandydat ćwiczy odpowiedzi na pytania z zestawu i po każdej odpowiedzi dostaje
 
 - **FR-022**: System MUSI umożliwiać pobranie zestawu jako Markdown i JSON, zawierających dla każdego pytania kategorię, trudność, czas, punkty dobrej odpowiedzi, red flagi i pytania pogłębiające.
 - **FR-023**: System MUSI udostępniać wersję zestawu do druku bez nawigacji i formularzy, bez dzielenia pytań między strony.
+- **FR-023a** (dodane na prośbę użytkownika 2026-12-16): System MUSI udostępniać listę zapisanych zestawów (od najnowszego, stronicowaną) z numerem, datą utworzenia, językiem, liczbą pytań, łącznym czasem i nazwami kategorii, z odnośnikiem do każdego zestawu, dostępną z nawigacji.
 
 **Tryb treningowy**
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'draw')}" xmlns:th="http://www.thymeleaf.org">
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'sets')}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title th:text="#{set.title(${set.id().toString()})} + ' · ' + #{app.title.suffix}">Zestaw #18</title>
 </head>
@@ -20,6 +20,7 @@
             <a class="btn no-print" th:href="@{/sets/{id}/export.json(id=${set.id()})}" download
                th:text="#{set.export.json}">Pobierz JSON</a>
             <a class="btn no-print" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+            <a class="btn no-print" th:href="@{/sets}" th:text="#{set.back-to-list}">Wszystkie zestawy</a>
         </div>
     </div>
 

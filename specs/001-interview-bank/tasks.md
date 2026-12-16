@@ -192,6 +192,11 @@ description: "Lista zadań implementacyjnych: Interview Bank"
 - [X] T072 [US4] Dodaj style `@media print` do `src/main/resources/static/css/app.css` (ukrycie nawigacji, przycisków i formularzy, czarny tekst na białym tle, `break-inside: avoid` dla pytania) oraz linki eksportu i przycisk „Drukuj” w `src/main/resources/templates/sets/detail.html` (FR-023)
 - [X] T073 [US4] Dodaj klucze US4 do `src/main/resources/messages.properties` i `src/main/resources/messages_en.properties` (nagłówki eksportu, przyciski)
 
+### Δ Lista zapisanych zestawów (FR-023a, dodane na prośbę użytkownika)
+
+- [X] T073a [US4] Test `src/test/java/com/interviewbank/draw/web/SetListPagesIT.java`: pusty stan, kolejność od najnowszego, podsumowanie (liczba pytań, czas, aktualne nazwy kategorii, język), stronicowanie po 20, niepoprawny numer strony, PL i EN, odnośnik z `/sets/{id}` i pozycja w nawigacji
+- [X] T073b [US4] Zapytanie `findSummaries` w `src/main/java/com/interviewbank/draw/persistence/QuestionSetRepository.java` (jedno zapytanie agregujące na stronę, bez zmiany schematu), `DrawService.list`, akcja `GET /sets` w `SetPageController.java`, szablon `src/main/resources/templates/sets/list.html`, pozycja „Zestawy” w `layout.html`, klucze PL/EN
+
 **Checkpoint**: zestaw gotowy do użycia na rozmowie (SC-001)
 
 ---

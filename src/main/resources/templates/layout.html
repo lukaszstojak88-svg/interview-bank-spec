@@ -28,6 +28,8 @@
                        th:text="#{nav.questions}">Pytania</a></li>
                 <li><a class="nav-link" th:href="@{/draw}" th:attrappend="aria-current=${active == 'draw'} ? 'page'"
                        th:text="#{nav.draw}">Losowanie</a></li>
+                <li><a class="nav-link" th:href="@{/sets}" th:attrappend="aria-current=${active == 'sets'} ? 'page'"
+                       th:text="#{nav.sets}">Zestawy</a></li>
                 <li><a class="nav-link" th:href="@{/practice}" th:attrappend="aria-current=${active == 'practice'} ? 'page'"
                        th:text="#{nav.practice}">Trening</a></li>
             </ul>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'sets')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{sets.title} + ' · ' + #{app.title.suffix}">Zapisane zestawy</title>
+</head>
+<body>
+<!--/* Saved sets, newest first (no mockup; card style of mockup 03). Times are shown in the server's time zone. */-->
+<main id="content" class="page">
+    <div class="page-head">
+        <div class="page-head-text">
+            <h1 class="page-title" th:text="#{sets.title}">Zapisane zestawy</h1>
+            <p class="page-lead" th:text="#{sets.lead(${page.totalElements()})}">Zestawy: 12.</p>
+        </div>
+        <a class="btn" th:href="@{/draw}" th:unless="${page.totalElements() == 0}"
+           th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div th:if="${page.totalElements() == 0}" class="empty-state">
+        <h2 th:text="#{sets.empty.title}">Nie ma jeszcze zapisanych zestawów.</h2>
+        <p th:text="#{sets.empty.text}">Każdy wylosowany zestaw zapisuje się automatycznie.</p>
+        <div class="btn-row">
+            <a class="btn btn-primary" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+        </div>
+    </div>
+
+    <ul class="question-list" th:unless="${page.content().isEmpty()}">
+        <li th:each="s : ${page.content()}" class="card set-summary" th:attr="data-set=${s.id()}">
+            <div class="set-item-head">
+                <h2 class="card-title">
+                    <a th:href="@{/sets/{id}(id=${s.id()})}" th:text="#{set.title(${s.id().toString()})}">Zestaw #18</a>
+                </h2>
+                <span class="badge" th:text="#{${'language.' + s.language()}}">polski</span>
+                <time class="question-meta" th:datetime="${s.createdAt()}"
+                      th:text="${#temporals.format(s.createdAt(), 'yyyy-MM-dd HH:mm')}">2026-12-16 19:03</time>
+            </div>
+            <p class="muted" th:text="#{sets.item.meta(${s.questionCount()}, ${s.totalMinutes()})}">
+                Pytania: 8 · około 36 min</p>
+            <p th:unless="${s.categoryNames().isEmpty()}" th:text="${s.categoryNames()}">Java · SQL</p>
+        </li>
+    </ul>
+
+    <nav th:replace="~{fragments/pagination :: pagination(${page.page()}, ${page.totalPages()}, ${prevUrl}, ${nextUrl})}"></nav>
+</main>
+</body>
+</html>
