@@ -13,7 +13,14 @@
                 Pytania: 8 · kategorie: 6 · około 36 min · seed 42</p>
             <p class="muted" th:text="#{set.language} + ' ' + #{${'language.' + set.language()}}">Język pytań: polski</p>
         </div>
-        <a class="btn no-print" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+        <div class="set-actions no-print">
+            <button type="button" class="btn no-print" data-print hidden th:text="#{set.print}">Drukuj</button>
+            <a class="btn no-print" th:href="@{/sets/{id}/export.md(id=${set.id()})}" download
+               th:text="#{set.export.md}">Pobierz Markdown</a>
+            <a class="btn no-print" th:href="@{/sets/{id}/export.json(id=${set.id()})}" download
+               th:text="#{set.export.json}">Pobierz JSON</a>
+            <a class="btn no-print" th:href="@{/draw}" th:text="#{set.draw-again}">Wylosuj nowy zestaw</a>
+        </div>
     </div>
 
     <div th:replace="~{fragments/flash :: messages}"></div>
