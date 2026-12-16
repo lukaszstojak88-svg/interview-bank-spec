@@ -1,6 +1,10 @@
 package com.interviewbank.draw.web;
 
 import com.interviewbank.category.service.CategoryService;
+import com.interviewbank.common.constant.AppConsts.Attributes;
+import com.interviewbank.common.constant.AppConsts.ErrorCodes;
+import com.interviewbank.common.constant.AppConsts.Paths;
+import com.interviewbank.common.constant.AppConsts.Views;
 import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import com.interviewbank.common.i18n.ContentLanguageResolver;
@@ -25,8 +29,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class DrawPageController {
 
-    private static final String FORM = "form";
-
     private final DrawService draws;
     private final CategoryService categories;
     private final QuestionService questions;
@@ -44,16 +46,16 @@ public class DrawPageController {
         this.flash = flash;
     }
 
-    @GetMapping("/draw")
+    @GetMapping(Paths.DRAW)
     public String form(Model model) {
         DrawForm form = new DrawForm();
         form.setLanguage(Language.valueOf(languageResolver.currentCode()));
-        model.addAttribute(FORM, form);
+        model.addAttribute(Attributes.FORM, form);
         return view(model);
     }
 
-    @PostMapping("/draw")
-    public String draw(@ModelAttribute(FORM) DrawForm form, BindingResult result, Model model,
+    @PostMapping(Paths.DRAW)
+    public String draw(@ModelAttribute(Attributes.FORM) DrawForm form, BindingResult result, Model model,
             RedirectAttributes redirect) {
         DrawRequest request = form.toRequest();
         if (!validator.validate(request, result)) {
@@ -62,20 +64,20 @@ public class DrawPageController {
         try {
             QuestionSetResponse set = draws.draw(request);
             set.warnings().forEach(warning -> flash.warningText(redirect, warning));
-            return "redirect:/sets/" + set.id();
+            return Paths.REDIRECT_SETS + set.id();
         } catch (UnprocessableException e) {
-            result.reject("no-questions", flash.text(e.getMessageKey(), e.getArgs()));
+            result.reject(ErrorCodes.NO_QUESTIONS, flash.text(e.getMessageKey(), e.getArgs()));
         } catch (NotFoundException e) {
-            result.rejectValue("categories", "not-found", flash.text(e.getMessageKey(), e.getArgs()));
+            result.rejectValue("categories", ErrorCodes.NOT_FOUND, flash.text(e.getMessageKey(), e.getArgs()));
         }
         return view(model);
     }
 
     private String view(Model model) {
-        model.addAttribute("categories", categories.list());
-        model.addAttribute("bankEmpty", questions.bankIsEmpty());
-        model.addAttribute("difficulties", Difficulty.values());
-        model.addAttribute("languages", Language.values());
-        return "draw/form";
+        model.addAttribute(Attributes.CATEGORIES, categories.list());
+        model.addAttribute(Attributes.BANK_EMPTY, questions.bankIsEmpty());
+        model.addAttribute(Attributes.DIFFICULTIES, Difficulty.values());
+        model.addAttribute(Attributes.LANGUAGES, Language.values());
+        return Views.DRAW_FORM;
     }
 }

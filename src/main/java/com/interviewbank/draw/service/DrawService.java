@@ -2,6 +2,7 @@ package com.interviewbank.draw.service;
 
 import com.interviewbank.category.persistence.CategoryEntity;
 import com.interviewbank.category.persistence.CategoryRepository;
+import com.interviewbank.common.constant.AppConsts.Messages;
 import com.interviewbank.common.exception.ConflictException;
 import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
@@ -76,7 +77,7 @@ public class DrawService {
                 : request.categories().stream().map(String::strip).filter(slug -> !slug.isEmpty()).distinct().toList();
         List<CategoryEntity> chosen = slugs.isEmpty() ? categories.findAllByOrderByIdAsc() : slugs.stream()
                 .map(slug -> categories.findBySlug(slug)
-                        .orElseThrow(() -> new NotFoundException("error.category.not-found", slug)))
+                        .orElseThrow(() -> new NotFoundException(Messages.ERROR_CATEGORY_NOT_FOUND, slug)))
                 .toList();
         List<Long> excluded = request.excludeQuestionIds() == null ? List.of() : List.copyOf(request.excludeQuestionIds());
         boolean skipUsed = Boolean.TRUE.equals(request.excludePreviouslyUsed());
@@ -88,7 +89,7 @@ public class DrawService {
                 .map(row -> new Candidate(row.id(), row.categoryId(), row.difficulty()))
                 .toList();
         if (candidates.isEmpty()) {
-            throw new UnprocessableException("error.draw.no-questions");
+            throw new UnprocessableException(Messages.ERROR_DRAW_NO_QUESTIONS);
         }
 
         long seed = request.seed() != null ? request.seed() : ThreadLocalRandom.current().nextLong(1, SEED_BOUND);
@@ -117,30 +118,30 @@ public class DrawService {
     public QuestionSetResponse replace(long setId, long questionId) {
         QuestionSetEntity set = find(setId);
         if (!set.contains(questionId)) {
-            throw new NotFoundException("error.set.item-not-found", String.valueOf(questionId), String.valueOf(setId));
+            throw new NotFoundException(Messages.ERROR_SET_ITEM_NOT_FOUND, String.valueOf(questionId), String.valueOf(setId));
         }
         QuestionEntity current = questionRepository.findById(questionId).orElseThrow(
-                () -> new NotFoundException("error.question.not-found", String.valueOf(questionId)));
+                () -> new NotFoundException(Messages.ERROR_QUESTION_NOT_FOUND, String.valueOf(questionId)));
         List<Long> options = questionRepository.findDrawCandidates(set.getParams().language(),
                         List.of(current.getCategory().getId()), false).stream()
                 .filter(row -> row.difficulty() == current.getDifficulty() && !set.contains(row.id()))
                 .map(DrawCandidateRow::id)
                 .toList();
         if (options.isEmpty()) {
-            throw new UnprocessableException("error.set.no-replacement");
+            throw new UnprocessableException(Messages.ERROR_SET_NO_REPLACEMENT);
         }
         set.replace(questionId, options.get(ThreadLocalRandom.current().nextInt(options.size())));
         try {
             sets.flush();
         } catch (DataIntegrityViolationException e) {
             // another replacement in the same set took this question a moment earlier (uq_set_question)
-            throw new ConflictException("error.set.replace-conflict");
+            throw new ConflictException(Messages.ERROR_SET_REPLACE_CONFLICT);
         }
         return toResponse(set, null);
     }
 
     private QuestionSetEntity find(long id) {
-        return sets.findById(id).orElseThrow(() -> new NotFoundException("error.set.not-found", String.valueOf(id)));
+        return sets.findById(id).orElseThrow(() -> new NotFoundException(Messages.ERROR_SET_NOT_FOUND, String.valueOf(id)));
     }
 
     private QuestionSetResponse toResponse(QuestionSetEntity set, @Nullable List<String> warnings) {
@@ -157,12 +158,12 @@ public class DrawService {
         Map<Long, String> names = chosen.stream()
                 .collect(Collectors.toMap(CategoryEntity::getId, CategoryEntity::getName));
         return warnings.stream().map(warning -> switch (warning.type()) {
-            case CATEGORY_EMPTY -> message("draw.warning.category-empty", names.get(warning.categoryId()));
-            case CATEGORY_SHORT -> message("draw.warning.category-short", names.get(warning.categoryId()),
+            case CATEGORY_EMPTY -> message(Messages.WARNING_CATEGORY_EMPTY, names.get(warning.categoryId()));
+            case CATEGORY_SHORT -> message(Messages.WARNING_CATEGORY_SHORT, names.get(warning.categoryId()),
                     warning.actual(), warning.expected());
-            case DIFFICULTY_SHORT -> message("draw.warning.difficulty-short",
-                    message("difficulty." + warning.difficulty()), warning.actual(), warning.expected());
-            case SET_SHORT -> message("draw.warning.set-short", warning.actual(), warning.expected());
+            case DIFFICULTY_SHORT -> message(Messages.WARNING_DIFFICULTY_SHORT,
+                    message(Messages.DIFFICULTY_PREFIX + warning.difficulty()), warning.actual(), warning.expected());
+            case SET_SHORT -> message(Messages.WARNING_SET_SHORT, warning.actual(), warning.expected());
         }).toList();
     }
 

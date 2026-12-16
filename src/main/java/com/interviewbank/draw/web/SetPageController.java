@@ -1,6 +1,10 @@
 package com.interviewbank.draw.web;
 
 import com.interviewbank.category.service.CategoryService;
+import com.interviewbank.common.constant.AppConsts.Attributes;
+import com.interviewbank.common.constant.AppConsts.Messages;
+import com.interviewbank.common.constant.AppConsts.Paths;
+import com.interviewbank.common.constant.AppConsts.Views;
 import com.interviewbank.common.exception.ApplicationException;
 import com.interviewbank.common.exception.ConflictException;
 import com.interviewbank.common.exception.NotFoundException;
@@ -28,11 +32,11 @@ public class SetPageController {
         this.flash = flash;
     }
 
-    @GetMapping("/sets/{id}")
+    @GetMapping(Paths.SET)
     public String detail(@PathVariable long id, Model model) {
-        model.addAttribute("set", draws.get(id));
-        model.addAttribute("categoryNames", categories.namesBySlug());
-        return "sets/detail";
+        model.addAttribute(Attributes.SET, draws.get(id));
+        model.addAttribute(Attributes.CATEGORY_NAMES, categories.namesBySlug());
+        return Views.SET_DETAIL;
     }
 
     /**
@@ -40,15 +44,15 @@ public class SetPageController {
      * was already replaced, e.g. after a double click without JavaScript) or a parallel replacement. An unknown set
      * then shows the 404 page.
      */
-    @PostMapping("/sets/{id}/items/{questionId}/replace")
+    @PostMapping(Paths.SET_REPLACE)
     public String replace(@PathVariable long id, @PathVariable long questionId, RedirectAttributes redirect) {
         try {
             draws.replace(id, questionId);
-            flash.success(redirect, "set.replaced");
+            flash.success(redirect, Messages.SET_REPLACED);
         } catch (UnprocessableException | NotFoundException | ConflictException e) {
             error(redirect, e);
         }
-        return "redirect:/sets/" + id;
+        return Paths.REDIRECT_SETS + id;
     }
 
     private void error(RedirectAttributes redirect, ApplicationException e) {
