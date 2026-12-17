@@ -4,7 +4,47 @@ A bank of IT interview questions: categories and questions (added by hand or gen
 seeded draws of question sets, Markdown/JSON export and print, and a practice mode with AI feedback.
 The UI is available in Polish and English.
 
-> Work in progress. The full specification lives in [`specs/001-interview-bank/`](specs/001-interview-bank/spec.md).
+The full specification lives in [`specs/001-interview-bank/`](specs/001-interview-bank/spec.md).
+
+## Features
+
+- **Categories** (`/`): seeded with Java, Spring, SQL / PostgreSQL, JPA / Hibernate, Testing and Architecture;
+  add, rename and delete your own. Each category card has a panel to generate questions with AI.
+- **Question bank** (`/questions`): filter by category, difficulty, language and text; add and edit questions by
+  hand; withdraw and restore them (withdrawn questions stay in saved sets). Duplicates are detected per category.
+- **AI generation**: 1–20 questions per call in Polish or English, with good-answer points, red flags, follow-ups
+  and a suggested time. Invalid or duplicate questions are skipped and counted in the result.
+- **Draws** (`/draw`, `/sets`): sets of 1–50 questions in one language, by categories and difficulty mix,
+  optionally without questions from earlier sets; the same seed and bank give the same set. Replace a single
+  question, export as Markdown or JSON, or print with print styles.
+- **Practice** (`/practice`): answer the questions of a set or a new draw one by one (up to 4000 characters);
+  Claude marks each good-answer point as covered, partial or missing and spots red flags, and the score
+  (0–100) is computed in code. Skip questions; the summary lists scores per category and questions to review.
+- **REST API** under `/api/**` for everything above (see [API documentation](#api-documentation)).
+- Every page works **without JavaScript**; scripts only add comforts (button lock, print button, character counter).
+
+### Interface language
+
+The UI is in Polish (default) and English. The PL/EN switcher in the header links to the current page with
+`?lang=pl|en`; the choice is kept in the `lang` cookie for one year. The browser's `Accept-Language` is
+ignored, so the first visit is always Polish. The language of questions is separate from the UI language.
+
+### Limits and data retention
+
+| What | Limit |
+|---|---|
+| AI generation | 3 requests per minute per client IP (HTTP 429 with `Retry-After`) |
+| AI answer evaluation | 10 requests per minute per client IP |
+| Same AI operation in progress | a second identical request is rejected (HTTP 409) until the first ends |
+| AI call | 60 s timeout, up to 2 retries by the SDK (`app.claude.max-retries`) |
+| Generated questions | 1–20 per request |
+| Drawn set | 1–50 questions, one language |
+| Practice answer | up to 4000 characters |
+
+The client IP is the TCP peer address; behind a reverse proxy set `app.rate-limit.trust-forwarded-for=true`
+to use `X-Forwarded-For`. Practice sessions (and their answers) are deleted after 90 days without activity
+(`app.practice.retention-days`) by a daily job at 03:30 UTC. Questions, categories and sets are kept until
+deleted.
 
 ## Requirements
 
@@ -47,10 +87,37 @@ statuses and message keys, never candidate answers, AI responses, secrets or ses
 - Swagger UI: `/swagger-ui.html`
 - OpenAPI JSON: `/v3/api-docs`
 
+## Code structure
+
+Packages by feature under `com.interviewbank`. Feature packages are split into `web` (MVC and REST
+controllers, DTOs), `service` and `persistence` (entities, repositories); `claude` and `common` are split by
+topic:
+
+| Package | Contents |
+|---|---|
+| `category` | categories: pages, REST API, service |
+| `question` | question bank, filters, duplicate detection, AI generation (`service/generation`) |
+| `draw` | seeded draws, saved sets, replacement, Markdown/JSON export |
+| `practice` | practice sessions, answer evaluation, scoring policy, session retention job |
+| `claude` | the only place that uses the Anthropic SDK: gateway, prompt templates, error mapping |
+| `common` | i18n, rate limiting, in-flight guard, request logging, error handlers, shared constants |
+
+Database schema: Liquibase changesets in `src/main/resources/db/changelog/`. Templates: Thymeleaf in
+`src/main/resources/templates/`, texts in `messages*.properties`.
+
 ## Tests
 
 - `*Test`: unit tests (Surefire); `*IT`: integration tests on real PostgreSQL (Failsafe + Testcontainers).
-- Tests tagged `live` call the real Claude API and are excluded by default: `./mvnw verify -Plive`.
+  The AI is replaced by a stub (`StubClaudeGateway`) or WireMock, so `./mvnw verify` needs no API key.
+- `./mvnw verify` also checks the JaCoCo line coverage threshold (80%, unit and integration tests merged).
+- Cross-cutting checks: every page in PL and EN (`AllPagesLocalizationIT`), accessible markup
+  (`AccessibilityMarkupIT`), no private data in logs (`LoggingPrivacyIT`), and p95 under 500 ms for draws and
+  bank pages with 5000 questions (`PerformanceSmokeIT`; raise the limit on a slow machine with
+  `-Dperf.p95-limit-ms=...`).
+- Tests tagged `live` call the real Claude API and are excluded by default. Run them by hand with
+  `ANTHROPIC_API_KEY` set: `./mvnw verify -Plive`. They check that the model returns valid structured JSON in PL
+  and EN, that evaluation resists prompt injection, and measure SC-008 (share of
+  requested questions added, written to `target/live-report/sc-008.txt`). They cost API tokens.
 
 ## Pull request reviews with @claude
 
@@ -63,3 +130,9 @@ Setup: the Claude GitHub App on the repo and the `CLAUDE_CODE_OAUTH_TOKEN` Actio
 
 - No CSRF protection: the app has no Spring Security and no user accounts.
 - The question bank and drawn sets are visible to anyone who can reach the app (no accounts, see spec "Assumptions").
+- A practice session is reachable by anyone who knows its address (a random UUID); do not share it.
+- Rate limits and in-progress locks are kept in memory: they reset on restart and are not shared between
+  instances, so the app is meant to run as a single instance.
+- AI evaluation is a hint, not a grade: the score depends on the model's judgement of each point.
+- `app.claude.temperature-generate` and `temperature-evaluate` are not sent to the API yet: the Anthropic Java SDK
+  in use (3.22) has no temperature parameter, so the model's default applies (open question).

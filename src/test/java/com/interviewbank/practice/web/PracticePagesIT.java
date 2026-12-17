@@ -247,12 +247,14 @@ class PracticePagesIT extends AbstractPostgresIT {
         String session = startOnSet();
         jdbc.update("delete from practice_session");
 
+        String unknownId = UUID.randomUUID().toString();
         String deleted = expired("/practice/" + session + "/q/1");
-        String unknown = expired("/practice/" + UUID.randomUUID() + "/q/1");
+        String unknown = expired("/practice/" + unknownId + "/q/1");
         String malformed = expired("/practice/abc/summary");
 
         assertThat(firstText(deleted, "h1")).isEqualTo("Sesja wygasła lub nie istnieje");
-        assertThat(deleted).isEqualTo(unknown);
+        // the pages differ only in the requested address, which the language switcher links keep
+        assertThat(deleted.replace(session, "ID")).isEqualTo(unknown.replace(unknownId, "ID"));
         assertThat(firstText(malformed, "h1")).isEqualTo(firstText(deleted, "h1"));
     }
 

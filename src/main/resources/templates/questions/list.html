@@ -45,8 +45,8 @@
                         th:text="#{${'language.' + lang}}" th:selected="${lang == filter.language()}">polski</option>
             </select>
         </div>
-        <label class="checkbox">
-            <input type="checkbox" name="includeInactive" value="true" th:checked="${filter.showInactive()}">
+        <label class="checkbox" for="f-include-inactive">
+            <input type="checkbox" id="f-include-inactive" name="includeInactive" value="true" th:checked="${filter.showInactive()}">
             <span th:text="#{questions.filter.include-inactive}">Pokaż wycofane</span>
         </label>
         <div class="btn-row">

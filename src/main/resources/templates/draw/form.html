@@ -93,8 +93,8 @@
             <p th:replace="~{fragments/form-errors :: field('seed')}"></p>
         </div>
 
-        <label class="checkbox">
-            <input type="checkbox" th:field="*{excludePreviouslyUsed}">
+        <label class="checkbox" for="excludePreviouslyUsed">
+            <input type="checkbox" id="excludePreviouslyUsed" th:field="*{excludePreviouslyUsed}">
             <span th:text="#{draw.field.exclude-used}">Pomiń pytania z poprzednich zestawów</span>
         </label>
 
