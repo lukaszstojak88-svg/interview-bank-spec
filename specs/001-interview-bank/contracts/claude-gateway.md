@@ -8,7 +8,9 @@ public interface ClaudeGateway {
 }
 
 public record ClaudeRequest(String operation, String system, String user,
-                            double temperature, int maxTokens) {}
+                            ClaudeEffort effort, int maxTokens) {}
+
+public enum ClaudeEffort { LOW, MEDIUM, HIGH, XHIGH, MAX }  // output_config.effort
 ```
 
 ## Gwarancje

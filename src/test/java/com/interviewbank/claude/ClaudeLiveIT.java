@@ -40,10 +40,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Tests against the real Claude API, run by hand with {@code ./mvnw verify -Plive} and ANTHROPIC_API_KEY set
  * (test.md, research.md §2): structured JSON of the generation in PL and EN accepted by the configured model,
- * evaluation that resists prompt injection, and the SC-008 measurement. {@code temperature} cannot be checked
- * here: the gateway does not send it (anthropic-java 3.22 has no such parameter, an open question in
- * {@code ClaudeGatewayImpl}). SC-008 is a statistical
- * result: it is written to {@code target/live-report/sc-008.txt} and only warned about, never failed on
+ * evaluation that resists prompt injection, and the SC-008 measurement, all with the configured effort per
+ * operation ({@code app.claude.effort-*}). SC-008 is a statistical result: it is written to {@code target/live-report/sc-008.txt} and only warned about, never failed on
  * (research.md D20).
  */
 @Tag("live")
@@ -157,7 +155,7 @@ class ClaudeLiveIT extends AbstractPostgresIT {
 
     /**
      * Runs an AI call; a 4xx from the API here most likely means the configured model refuses a request feature
-     * such as structured outputs (research.md §2), which must be reported to the user before the configuration
+     * such as structured outputs or the effort level (research.md §2), which must be reported to the user before the configuration
      * changes.
      */
     private static <T> T acceptedByModel(String call, Supplier<T> action) {
@@ -165,7 +163,7 @@ class ClaudeLiveIT extends AbstractPostgresIT {
             return action.get();
         } catch (ClaudeApiException e) {
             return fail("The Claude API refused the %s request (check whether app.claude.model supports "
-                    + "structured outputs): %s", call, e.getMessage(), e);
+                    + "structured outputs and the configured effort): %s", call, e.getMessage(), e);
         }
     }
 }

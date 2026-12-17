@@ -52,7 +52,7 @@ wychodzą poza ten moduł z adnotacjami Jacksona. **[weryfikuj w pierwszym zadan
   `InternalServerException` i `AnthropicIoException` (timeout/połączenie) → `ClaudeUnavailableException` (503);
   pozostałe `AnthropicServiceException` → `ClaudeApiException` (502); `AnthropicInvalidDataException` lub błąd walidacji po
   ponowieniu → `ClaudeResponseInvalidException` (502).
-- `temperature`: konfiguracja z `claude_integration.md` (0.8 generowanie, 0.0 ocena). **[weryfikuj w teście live]**, czy wybrany model akceptuje ten parametr; jeśli nie, usunąć go z konfiguracji i opisu.
+- `temperature`: konfiguracja z `claude_integration.md` (0.8 generowanie, 0.0 ocena). **Rozstrzygnięte 2026-12-17 (decyzja użytkownika)**: obecne modele nie przyjmują `temperature` (`claude-sonnet-5-5`: inna niż domyślna wartość → 400; od wersji API `2026-10-21` błąd na każdym modelu), a `MessageCreateParams` w anthropic-java nie ma tego pola. Parametr usunięty z konfiguracji; zamiast niego `output_config.effort` na operację: `app.claude.effort-generate` (domyślnie `medium`) i `effort-evaluate` (domyślnie `low`). Różnorodność pytań zapewnia prompt (lista istniejących pytań), powtarzalność oceny: walidator i `ScoringPolicy` w kodzie.
 - Tylko pakiet `claude/` importuje klasy `com.anthropic.*` i Jacksona 2 (konstytucja IV).
 
 ## 3. Decyzje wynikające ze specyfikacji (rozbieżności względem `project_spec/`)

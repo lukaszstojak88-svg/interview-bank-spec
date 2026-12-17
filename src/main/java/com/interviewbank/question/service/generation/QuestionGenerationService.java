@@ -133,7 +133,7 @@ public class QuestionGenerationService {
                         // one line per question, so a multi-line text cannot break the list
                         .map(text -> "- " + WHITESPACE.matcher(text).replaceAll(" "))
                         .collect(Collectors.joining("\n"))));
-        return new ClaudeRequest(OPERATION, system, USER_MESSAGE, claudeProperties.temperatureGenerate(),
+        return new ClaudeRequest(OPERATION, system, USER_MESSAGE, claudeProperties.effortGenerate(),
                 claudeProperties.maxTokensGenerate());
     }
 

@@ -8,6 +8,7 @@ import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.InternalServerException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.OutputConfig;
 import com.anthropic.models.messages.StructuredContentBlock;
 import com.anthropic.models.messages.StructuredMessage;
 import com.anthropic.models.messages.StructuredMessageCreateParams;
@@ -98,8 +99,9 @@ public class ClaudeGatewayImpl implements ClaudeGateway {
         MessageCreateParams.Builder builder = MessageCreateParams.builder()
                 .model(properties.model())
                 .maxTokens(request.maxTokens())
-                // OPEN QUESTION (research.md 2, [verify]): anthropic-java 3.22 has no temperature parameter,
-                // so request.temperature() is not sent. Raised with the user instead of a workaround.
+                // effort first: outputConfig(responseType) below adds the JSON schema to this config
+                .outputConfig(OutputConfig.builder()
+                        .effort(OutputConfig.Effort.of(request.effort().apiValue())).build())
                 .system(request.system())
                 .addUserMessage(request.user());
         if (correction != null) {

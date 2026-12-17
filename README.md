@@ -74,6 +74,7 @@ it launches the app with a PostgreSQL Testcontainer.
 | `DB_PASSWORD` | _(empty)_ | database password |
 | `ANTHROPIC_API_KEY` | _(none)_ | Claude API key; without it AI features return 503, everything else works |
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | model used for generation and evaluation |
+| `app.claude.effort-generate` / `effort-evaluate` | `medium` / `low` | model effort (`low`, `medium`, `high`, `xhigh`, `max`) for question generation and answer evaluation; current models take no `temperature` |
 | `LOG_LEVEL` | `INFO` | log level of the application packages (`DEBUG` adds skips, summaries, exports) |
 
 Secrets are never stored in the repository; pass them through the environment.
@@ -134,5 +135,3 @@ Setup: the Claude GitHub App on the repo and the `CLAUDE_CODE_OAUTH_TOKEN` Actio
 - Rate limits and in-progress locks are kept in memory: they reset on restart and are not shared between
   instances, so the app is meant to run as a single instance.
 - AI evaluation is a hint, not a grade: the score depends on the model's judgement of each point.
-- `app.claude.temperature-generate` and `temperature-evaluate` are not sent to the API yet: the Anthropic Java SDK
-  in use (3.22) has no temperature parameter, so the model's default applies (open question).
