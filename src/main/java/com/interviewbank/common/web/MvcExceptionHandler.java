@@ -5,6 +5,7 @@ import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
 import com.interviewbank.claude.exception.ClaudeUnavailableException;
 import com.interviewbank.common.exception.ApplicationException;
 import com.interviewbank.common.exception.NotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -29,26 +30,26 @@ public class MvcExceptionHandler {
     }
 
     @ExceptionHandler(NotFoundException.class)
-    ModelAndView notFound(NotFoundException ex) {
+    ModelAndView notFound(NotFoundException ex, HttpServletRequest request) {
         RequestLog.handled(HttpStatus.NOT_FOUND, ex);
-        ModelAndView view = new ModelAndView("error/404", HttpStatus.NOT_FOUND);
+        ModelAndView view = LayoutModelAdvice.errorView("error/404", HttpStatus.NOT_FOUND, request);
         view.addObject("errorText", text(ex));
         return view;
     }
 
     @ExceptionHandler(ClaudeUnavailableException.class)
-    ModelAndView aiUnavailable(ClaudeUnavailableException ex) {
-        return errorPage(HttpStatus.SERVICE_UNAVAILABLE, ex);
+    ModelAndView aiUnavailable(ClaudeUnavailableException ex, HttpServletRequest request) {
+        return errorPage(HttpStatus.SERVICE_UNAVAILABLE, ex, request);
     }
 
     @ExceptionHandler({ClaudeApiException.class, ClaudeResponseInvalidException.class})
-    ModelAndView aiFailed(ApplicationException ex) {
-        return errorPage(HttpStatus.BAD_GATEWAY, ex);
+    ModelAndView aiFailed(ApplicationException ex, HttpServletRequest request) {
+        return errorPage(HttpStatus.BAD_GATEWAY, ex, request);
     }
 
-    private ModelAndView errorPage(HttpStatus status, ApplicationException ex) {
+    private ModelAndView errorPage(HttpStatus status, ApplicationException ex, HttpServletRequest request) {
         RequestLog.handled(status, ex);
-        ModelAndView view = new ModelAndView("error/500", status);
+        ModelAndView view = LayoutModelAdvice.errorView("error/500", status, request);
         view.addObject("errorText", text(ex));
         return view;
     }

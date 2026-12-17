@@ -80,6 +80,9 @@ class ClaudeGatewayImplIT {
         server.verify(1, postRequestedFor(urlEqualTo("/v1/messages"))
                 .withRequestBody(matchingJsonPath("$.model", equalTo("claude-test")))
                 .withRequestBody(matchingJsonPath("$.max_tokens", equalTo("512")))
+                .withRequestBody(matchingJsonPath("$.output_config.effort", equalTo("low")))
+                .withRequestBody(matchingJsonPath("$.output_config.format.type", equalTo("json_schema")))
+                .withRequestBody(matchingJsonPath("$.output_config.format.schema"))
                 .withRequestBody(containing("system rules"))
                 .withRequestBody(containing(PROMPT_SECRET)));
     }
@@ -196,11 +199,11 @@ class ClaudeGatewayImplIT {
     }
 
     private static ClaudeProperties properties(Duration timeout) {
-        return new ClaudeProperties("claude-test", 4096, 8192, 0.8, 0.0, timeout, 0, 1, server.baseUrl());
+        return new ClaudeProperties("claude-test", 4096, 8192, ClaudeEffort.MEDIUM, ClaudeEffort.LOW, timeout, 0, 1, server.baseUrl());
     }
 
     private static ClaudeRequest request() {
-        return new ClaudeRequest("test-op", "system rules", "user " + PROMPT_SECRET, 0.0, 512);
+        return new ClaudeRequest("test-op", "system rules", "user " + PROMPT_SECRET, ClaudeEffort.LOW, 512);
     }
 
     private void stubText(String text) {

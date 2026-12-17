@@ -285,7 +285,7 @@ public class PracticeService {
                 "good_answer_points", bullets(question.goodAnswerPoints()),
                 "red_flags", question.redFlags().isEmpty() ? "(none)" : bullets(question.redFlags()),
                 "answer", answerText));
-        return new ClaudeRequest(OPERATION, system, USER_MESSAGE, claudeProperties.temperatureEvaluate(),
+        return new ClaudeRequest(OPERATION, system, USER_MESSAGE, claudeProperties.effortEvaluate(),
                 claudeProperties.maxTokens());
     }
 

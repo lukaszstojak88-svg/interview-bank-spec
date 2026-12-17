@@ -265,6 +265,8 @@
             <properties>
                 <test.groups>live</test.groups>
                 <test.excludedGroups/>
+                <!-- live tests cover only the AI calls, so the coverage threshold does not apply -->
+                <jacoco.skip>true</jacoco.skip>
             </properties>
         </profile>
     </profiles>

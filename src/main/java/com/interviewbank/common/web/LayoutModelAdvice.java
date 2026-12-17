@@ -5,9 +5,11 @@ import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -18,8 +20,24 @@ import org.springframework.web.util.UriComponentsBuilder;
 @ControllerAdvice(annotations = Controller.class)
 public class LayoutModelAdvice {
 
+    /**
+     * A page view for an {@code @ExceptionHandler}: such methods do not get {@code @ModelAttribute} values, so the
+     * model attributes the layout needs are added here.
+     */
+    public static ModelAndView errorView(String viewName, HttpStatusCode status, HttpServletRequest request) {
+        ModelAndView view = new ModelAndView(viewName, status);
+        view.addObject("uiLang", currentLang());
+        view.addObject("langUrlPl", switchUrl(request, "pl"));
+        view.addObject("langUrlEn", switchUrl(request, "en"));
+        return view;
+    }
+
     @ModelAttribute("uiLang")
     public String uiLang() {
+        return currentLang();
+    }
+
+    private static String currentLang() {
         return LocaleContextHolder.getLocale().getLanguage().toLowerCase(Locale.ROOT);
     }
 

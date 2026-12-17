@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.interviewbank.AbstractPostgresIT;
 import com.interviewbank.TestDatabase;
+import com.interviewbank.claude.ClaudeEffort;
 import com.interviewbank.claude.ClaudeRequest;
 import com.interviewbank.claude.StubClaudeGateway;
 import com.interviewbank.claude.exception.ClaudeUnavailableException;
@@ -190,7 +191,7 @@ class QuestionGenerationServiceIT extends AbstractPostgresIT {
         ClaudeRequest sent = gateway.requests().getFirst();
         String prompt = sent.system() + "\n" + sent.user();
         assertThat(sent.operation()).isEqualTo(OPERATION);
-        assertThat(sent.temperature()).isEqualTo(0.8);
+        assertThat(sent.effort()).isEqualTo(ClaudeEffort.MEDIUM);
         assertThat(prompt).contains("English", "SENIOR", "HARD", "Java", "<existing_questions>",
                 "<category_description>", "paraphrase");
         assertThat(prompt).contains("Q-105", "Q-006").doesNotContain("Q-005", "Q-001", "Pytanie z innej kategorii");

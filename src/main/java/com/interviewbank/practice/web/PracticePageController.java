@@ -9,6 +9,7 @@ import com.interviewbank.common.i18n.ContentLanguageResolver;
 import com.interviewbank.common.ratelimit.ClientIpResolver;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
+import com.interviewbank.common.web.LayoutModelAdvice;
 import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.draw.web.dto.DrawRequest;
 import com.interviewbank.draw.web.form.DrawForm;
@@ -194,9 +195,9 @@ public class PracticePageController {
 
     /** Unknown, expired and malformed session ids all show the same page (FR-024b, research.md D18). */
     @ExceptionHandler(SessionNotFoundException.class)
-    ModelAndView sessionNotFound(SessionNotFoundException ex) {
+    ModelAndView sessionNotFound(SessionNotFoundException ex, HttpServletRequest request) {
         RequestLog.handled(HttpStatus.NOT_FOUND, ex);
-        return new ModelAndView("error/session-expired", HttpStatus.NOT_FOUND);
+        return LayoutModelAdvice.errorView("error/session-expired", HttpStatus.NOT_FOUND, request);
     }
 
     private static SessionStateResponse.Item item(SessionStateResponse session, int n) {
