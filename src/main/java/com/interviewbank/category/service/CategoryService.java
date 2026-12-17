@@ -17,6 +17,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class CategoryService {
+
+    private static final Logger log = LoggerFactory.getLogger(CategoryService.class);
 
     private static final String NOT_FOUND = "error.category.not-found";
 
@@ -92,6 +96,7 @@ public class CategoryService {
         try {
             CategoryEntity saved = categories.saveAndFlush(
                     new CategoryEntity(request.slug(), request.name().strip(), blankToNull(request.description())));
+            log.info("category created slug={}", saved.getSlug());
             return toResponse(saved, Map.of());
         } catch (DataIntegrityViolationException e) {
             throw duplicate(request.slug());
@@ -101,6 +106,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponse update(String slug, UpdateCategoryRequest request) {
         find(slug).rename(request.name().strip(), blankToNull(request.description()));
+        log.info("category updated slug={}", slug);
         return get(slug);
     }
 
@@ -117,6 +123,7 @@ public class CategoryService {
             // a question was added between the check and the delete; the foreign key refused it
             throw new ConflictException("error.category.has-questions", slug);
         }
+        log.info("category deleted slug={}", slug);
         return toResponse(category, Map.of());
     }
 

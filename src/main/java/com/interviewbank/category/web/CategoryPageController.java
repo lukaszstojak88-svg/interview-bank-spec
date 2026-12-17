@@ -12,6 +12,7 @@ import com.interviewbank.common.ratelimit.ClientIpResolver;
 import com.interviewbank.common.web.FlashMessages;
 import com.interviewbank.common.web.FormValidator;
 import com.interviewbank.common.web.PageResponse;
+import com.interviewbank.common.web.RequestLog;
 import com.interviewbank.question.GenerationDifficulty;
 import com.interviewbank.question.Language;
 import com.interviewbank.question.Seniority;
@@ -99,9 +100,11 @@ public class CategoryPageController {
             redirect.addFlashAttribute("generation", new GenerationOutcome(categories.get(slug).name(),
                     summary.requested(), summary.added(), summary.skippedDuplicates(), summary.rejected(), seconds));
         } catch (NotFoundException e) {
+            RequestLog.handled(e);
             result.rejectValue(CATEGORY, "not-found", flash.text(e.getMessageKey(), e.getArgs()));
             return indexView(0, model);
         } catch (ApplicationException e) {
+            RequestLog.handled(e);
             // AI unavailable or failed (503/502) and generation already in progress (409)
             flash.formError(redirect, e.getMessageKey(), e.getArgs());
             redirect.addFlashAttribute(GENERATE_FORM, form);
@@ -143,6 +146,7 @@ public class CategoryPageController {
             flash.success(redirect, "category.created", created.name());
             return REDIRECT_HOME;
         } catch (ConflictException e) {
+            RequestLog.handled(e);
             result.rejectValue("slug", "duplicate", flash.text(e.getMessageKey(), e.getArgs()));
             return "categories/new";
         }
@@ -173,6 +177,7 @@ public class CategoryPageController {
             flash.success(redirect, "category.deleted", deleted.name());
             return REDIRECT_HOME;
         } catch (ConflictException e) {
+            RequestLog.handled(e);
             flash.error(redirect, e.getMessageKey(), e.getArgs());
             return "redirect:/categories/{slug}/edit";
         }

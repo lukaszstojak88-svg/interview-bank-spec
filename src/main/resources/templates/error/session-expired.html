@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'practice')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{practice.expired.title} + ' · ' + #{app.title.suffix}">Sesja wygasła lub nie istnieje</title>
+</head>
+<body>
+<!--/* One page for an unknown, removed or malformed session id: it never tells whether a session existed. */-->
+<main id="content" class="page error-page">
+    <div class="page-head-text">
+        <h1 class="page-title" th:text="#{practice.expired.title}">Sesja wygasła lub nie istnieje</h1>
+        <p class="page-lead" th:text="#{practice.expired.text}">Sesje są usuwane po 90 dniach bez aktywności.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/practice}" th:text="#{practice.expired.start}">Rozpocznij nowy trening</a>
+</main>
+</body>
+</html>

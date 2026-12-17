@@ -21,6 +21,15 @@ spring:
     # (category chips of the draw form are styled with input:checked + label)
     render-hidden-markers-before-checkboxes: true
 
+logging:
+  # JSON lines in Elastic Common Schema, built into Spring Boot (no extra dependency); every line of a request
+  # carries its requestId (MDC). Logs never hold candidate answers, AI responses or secrets (FR-036, FR-040).
+  structured:
+    format:
+      console: ecs
+  level:
+    com.interviewbank: ${LOG_LEVEL:INFO}
+
 springdoc:
   api-docs:
     path: /v3/api-docs

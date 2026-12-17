@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'practice')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{practice.feedback.title(${item.position()}, ${practice.totalQuestions()})} + ' · ' + #{app.title.suffix}">Pytanie 3 z 8 · ocena</title>
+</head>
+<body>
+<!--/* Mockup 05. Statuses are text with a symbol, not colour only (FR-034). Evaluation texts are in the question's
+       language. There is no "try again": each question is answered once (FR-026). */-->
+<main id="content" class="page practice-layout" th:with="result=${item.result()}">
+    <section class="practice-main">
+        <div th:replace="~{practice/fragments :: progress(${practice}, #{practice.feedback.title(${item.position()}, ${practice.totalQuestions()})})}"></div>
+
+        <div class="card practice-card">
+            <div th:replace="~{practice/fragments :: question-head(${item})}"></div>
+            <h1 class="practice-question practice-question-small" th:lang="${#strings.toLowerCase(item.language())}"
+                th:text="${item.text()}">Jak zachowa się @Transactional?</h1>
+            <p th:if="${result.answerText() != null}" class="answer-text" th:lang="${#strings.toLowerCase(item.language())}"
+               th:text="${result.answerText()}">Odpowiedź kandydata</p>
+            <p th:if="${result.answerText() == null}" class="muted" th:text="#{practice.feedback.skipped}">
+                Pytanie pominięte: wynik 0.</p>
+        </div>
+
+        <div class="card practice-card" th:unless="${result.points().isEmpty()}" th:lang="${#strings.toLowerCase(item.language())}">
+            <h2 class="panel-title" th:text="#{practice.feedback.criteria}">Kryteria odpowiedzi</h2>
+            <ul class="criteria-results">
+                <li th:each="point : ${result.points()}" class="criteria-result" th:attr="data-status=${point.status()}">
+                    <span th:class="'status-badge status-' + ${#strings.toLowerCase(point.status())}"
+                          th:text="#{${'practice.status.' + point.status()}}">✓ Pokryte</span>
+                    <div class="criteria-result-text">
+                        <span class="criteria-point" th:text="${point.point()}">Działanie przez proxy AOP</span>
+                        <span class="muted" th:if="${point.comment() != null}" th:text="${point.comment()}">Komentarz</span>
+                    </div>
+                </li>
+            </ul>
+            <div class="feedback-box">
+                <span class="feedback-title" th:text="#{practice.feedback.comment}">Komentarz</span>
+                <span th:text="${result.feedback()}">Dobra podstawa.</span>
+            </div>
+            <div class="feedback-plain">
+                <span class="feedback-title" th:text="#{practice.feedback.hint}">Jak odpowiedzieć lepiej</span>
+                <span th:text="${result.betterAnswerHint()}">Dopowiedz AspectJ.</span>
+            </div>
+            <div class="feedback-plain">
+                <span class="feedback-title" th:text="#{question.red-flags}">Red flagi</span>
+                <span th:if="${result.redFlagsHit().isEmpty()}" th:text="#{practice.feedback.no-red-flags}">Nie wykryto.</span>
+                <ul th:unless="${result.redFlagsHit().isEmpty()}">
+                    <li th:each="flag : ${result.redFlagsHit()}" th:text="${flag}">red flaga</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <aside class="practice-side">
+        <div class="card score-card">
+            <span class="score-label" th:text="#{practice.score}">Wynik</span>
+            <p class="score"><span class="score-value" th:text="${result.score()}">63</span> <span class="muted">/ 100</span></p>
+            <span class="muted" th:unless="${result.points().isEmpty()}"
+                  th:text="#{practice.feedback.counts(${result.coveredCount()}, ${result.partialCount()}, ${result.missingCount()})}">
+                2 pokryte, 1 częściowo, 1 brak</span>
+            <span class="muted" th:if="${result.points().isEmpty()}" th:text="#{practice.status.SKIPPED}">pominięte</span>
+        </div>
+        <div class="card btn-stack">
+            <a th:if="${practice.currentPosition() != null}" class="btn btn-primary btn-large"
+               th:href="@{/practice/{id}/q/{n}(id=${practice.id()},n=${practice.currentPosition()})}"
+               th:text="#{practice.next}">Następne pytanie →</a>
+            <a class="btn" th:classappend="${practice.currentPosition() == null} ? 'btn-primary btn-large'"
+               th:href="@{/practice/{id}/summary(id=${practice.id()})}"
+               th:text="${practice.currentPosition() == null} ? #{practice.summary.open} : #{practice.finish}">
+                Zakończ i zobacz podsumowanie</a>
+        </div>
+        <p class="muted small" th:text="#{practice.feedback.score-note}">Wynik liczy aplikacja z ocen kryteriów.</p>
+    </aside>
+</main>
+</body>
+</html>

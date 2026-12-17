@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'practice')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{practice.start.title} + ' · ' + #{app.title.suffix}">Trening</title>
+</head>
+<body>
+<!--/* Start of a practice session (no mockup; style of screen 03): a set drawn with these parameters. A saved set
+       is practised with the button on its page. */-->
+<main id="content" class="page page-narrow">
+    <div class="page-head-text">
+        <h1 class="page-title" th:text="#{practice.start.title}">Trening</h1>
+        <p class="page-lead" th:text="#{practice.start.lead}">Odpowiadaj na pytania po kolei.</p>
+    </div>
+
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div th:if="${bankEmpty}" class="empty-state">
+        <h2 th:text="#{categories.empty.title}">Bank pytań jest pusty</h2>
+        <p th:text="#{draw.empty.text}">Najpierw dodaj lub wygeneruj pytania.</p>
+        <div class="btn-row">
+            <a class="btn btn-primary" th:href="@{/questions/new}" th:text="#{categories.empty.add}">Dodaj pytanie</a>
+        </div>
+    </div>
+
+    <form th:unless="${bankEmpty}" class="card form" method="post" th:action="@{/practice}" th:object="${form}"
+          novalidate data-submit-lock>
+        <h2 class="panel-title" th:text="#{draw.params}">Parametry</h2>
+        <div th:replace="~{fragments/form-errors :: summary}"></div>
+
+        <fieldset th:classappend="${#fields.hasErrors('categories')} ? 'has-error'"
+                  th:attrappend="aria-describedby=${#fields.hasErrors('categories')} ? 'categories-error'">
+            <legend th:text="#{draw.field.categories}">Kategorie (domyślnie wszystkie)</legend>
+            <div class="choice-group">
+                <th:block th:each="category : ${categories}">
+                    <input type="checkbox" class="choice-input" th:field="*{categories}" th:value="${category.slug()}">
+                    <label class="choice" th:for="${#ids.prev('categories')}" th:text="${category.name()}">Java</label>
+                </th:block>
+            </div>
+            <p th:replace="~{fragments/form-errors :: field('categories')}"></p>
+        </fieldset>
+
+        <div class="form-row">
+            <div class="field" th:classappend="${#fields.hasErrors('totalCount')} ? 'has-error'">
+                <label for="totalCount" th:text="#{draw.field.total-count}">Liczba pytań</label>
+                <input type="number" th:field="*{totalCount}" min="1" max="50" required
+                       th:attrappend="aria-invalid=${#fields.hasErrors('totalCount')} ? 'true',aria-describedby=${#fields.hasErrors('totalCount')} ? 'totalCount-error'">
+                <p th:replace="~{fragments/form-errors :: field('totalCount')}"></p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('language')} ? 'has-error'">
+                <label for="language" th:text="#{draw.field.language}">Język pytań</label>
+                <select th:field="*{language}">
+                    <option th:each="lang : ${languages}" th:value="${lang}" th:text="#{${'language.' + lang}}">polski</option>
+                </select>
+                <p th:replace="~{fragments/form-errors :: field('language')}"></p>
+            </div>
+        </div>
+
+        <p class="field-hint" th:text="#{practice.start.hint}">Kryteria oceny zobaczysz dopiero po wysłaniu odpowiedzi.</p>
+        <button type="submit" class="btn btn-primary btn-large" th:attr="data-busy-text=#{draw.busy}"
+                th:text="#{practice.start.submit}">Rozpocznij trening</button>
+    </form>
+</main>
+</body>
+</html>

@@ -34,8 +34,13 @@ it launches the app with a PostgreSQL Testcontainer.
 | `DB_PASSWORD` | _(empty)_ | database password |
 | `ANTHROPIC_API_KEY` | _(none)_ | Claude API key; without it AI features return 503, everything else works |
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | model used for generation and evaluation |
+| `LOG_LEVEL` | `INFO` | log level of the application packages (`DEBUG` adds skips, summaries, exports) |
 
 Secrets are never stored in the repository; pass them through the environment.
+
+Logs are JSON lines (Elastic Common Schema) on standard output: one line per request with its route pattern,
+status and duration, a `requestId` on every line, and handled errors as WARN/ERROR. They hold only ids, counts,
+statuses and message keys, never candidate answers, AI responses, secrets or session addresses.
 
 ## API documentation
 

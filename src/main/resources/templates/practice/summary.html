@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'practice')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{practice.summary.title} + ' · ' + #{app.title.suffix}">Podsumowanie sesji</title>
+</head>
+<body>
+<!--/* Mockup 06 (FR-030). Skipped questions count as 0, are marked "skipped" and listed for review. */-->
+<main id="content" class="page practice-summary">
+    <div class="page-head">
+        <div class="page-head-text">
+            <h1 class="page-title" th:text="#{practice.summary.title}">Podsumowanie sesji</h1>
+            <p class="page-lead"
+               th:text="#{practice.summary.lead(${summary.completedCount()}, ${summary.totalQuestions()}, ${summary.questionSetId().toString()})}">
+                8 z 8 pytań · zestaw #18</p>
+        </div>
+        <div class="btn-row">
+            <form class="inline-form" method="post" th:action="@{/practice}">
+                <input type="hidden" name="questionSetId" th:value="${summary.questionSetId()}">
+                <button type="submit" class="btn btn-primary" th:text="#{practice.summary.again}">Trenuj ponownie na tym zestawie</button>
+            </form>
+            <a class="btn" th:href="@{/practice}" th:text="#{practice.summary.new}">Nowa sesja</a>
+        </div>
+    </div>
+
+    <div class="stat-tiles">
+        <div class="card stat-tile">
+            <span class="score-label" th:text="#{practice.summary.average}">Średni wynik</span>
+            <p class="score" th:if="${summary.averageScore() != null}">
+                <span class="score-value" th:text="${summary.averageScore()}">72</span> <span class="muted">/ 100</span></p>
+            <p class="muted" th:if="${summary.averageScore() == null}" th:text="#{practice.summary.no-answers}">Brak odpowiedzi.</p>
+        </div>
+        <div class="card stat-tile">
+            <span class="score-label" th:text="#{practice.summary.covered}">Pokryte kryteria</span>
+            <p class="score"><span class="score-value" th:text="${summary.coveredPoints()}">21</span>
+                <span class="muted" th:text="#{practice.summary.of(${summary.totalPoints()})}">z 31</span></p>
+        </div>
+        <div class="card stat-tile">
+            <span class="score-label" th:text="#{practice.summary.red-flags}">Trafione red flagi</span>
+            <p class="score"><span class="score-value" th:text="${summary.redFlagsHit().size()}">1</span></p>
+            <ul class="muted plain-list" th:unless="${summary.redFlagsHit().isEmpty()}">
+                <li th:each="hit : ${summary.redFlagsHit()}"
+                    th:text="#{practice.summary.red-flag(${hit.position()}, ${hit.categoryName()}, ${hit.redFlag()})}">
+                    pytanie 2 (Java): red flaga</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="columns">
+        <section class="card panel col-side" th:attr="aria-label=#{practice.summary.categories}">
+            <h2 class="panel-title" th:text="#{practice.summary.categories}">Wynik per kategoria</h2>
+            <p class="muted" th:if="${summary.categories().isEmpty()}" th:text="#{practice.summary.no-answers}">Brak odpowiedzi.</p>
+            <div th:each="category : ${summary.categories()}" class="category-score">
+                <div class="category-score-head">
+                    <span th:text="${category.categoryName()}">Testowanie</span>
+                    <strong th:text="${category.score()}">88</strong>
+                </div>
+                <div class="progress-bar" aria-hidden="true">
+                    <div class="progress-fill" th:style="'width:' + ${category.score()} + '%'"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card panel col-main" th:attr="aria-label=#{practice.summary.answers}">
+            <h2 class="panel-title" th:text="#{practice.summary.answers}">Odpowiedzi</h2>
+            <ol class="answer-lines">
+                <li th:each="line : ${summary.answers()}" class="answer-line" th:attr="data-status=${line.status()}">
+                    <span class="set-item-position" th:text="${line.position()} + '.'">1.</span>
+                    <span th:replace="~{fragments/badges :: category(${line.categoryName()})}"></span>
+                    <span class="answer-line-text" th:text="${line.text()}">Czym różni się mock od stuba?</span>
+                    <strong class="answer-line-score" th:text="${line.status().name() == 'SKIPPED'} ? #{practice.summary.skipped-score} : ${line.score()}">88</strong>
+                    <a class="btn-link" th:href="@{/practice/{id}/q/{n}/feedback(id=${summary.id()},n=${line.position()})}"
+                       th:text="#{practice.summary.evaluation}">Ocena</a>
+                </li>
+            </ol>
+            <p class="muted" th:if="${summary.answers().isEmpty()}" th:text="#{practice.summary.no-answers}">Brak odpowiedzi.</p>
+        </section>
+    </div>
+
+    <section class="card panel" th:unless="${summary.reviewTopics().isEmpty()}">
+        <h2 class="panel-title" th:text="#{practice.summary.review}">Do powtórki</h2>
+        <ul>
+            <li th:each="topic : ${summary.reviewTopics()}" th:text="${topic}">Java: współbieżne kolekcje</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

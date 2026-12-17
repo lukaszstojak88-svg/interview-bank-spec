@@ -26,6 +26,7 @@ public final class TestDatabase {
      * (changeset 002) and no description, even if a test renamed one and failed before cleaning up.
      */
     public void reset() {
+        jdbc.update("delete from practice_session");
         jdbc.update("delete from question_set");
         jdbc.update("delete from question");
         jdbc.update("delete from category where slug not in (" + SEEDED + ")");

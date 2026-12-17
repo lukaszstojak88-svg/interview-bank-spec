@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Progress of a session (mockups 04 and 05): a label and a bar of completed questions. */-->
+<div th:fragment="progress(practice, label)" class="practice-progress">
+    <div class="practice-progress-head">
+        <span class="practice-progress-label" th:text="${label}">Pytanie 3 z 8</span>
+        <span class="muted" th:text="#{practice.progress.done(${practice.completedCount()}, ${practice.totalQuestions()})}">
+            Ukończone: 2 z 8</span>
+    </div>
+    <div class="progress-bar" role="progressbar" aria-valuemin="0" th:attr="aria-valuemax=${practice.totalQuestions()},aria-valuenow=${practice.completedCount()},aria-label=#{practice.progress.label}">
+        <div class="progress-fill" th:style="'width:' + ${practice.progressPercent()} + '%'"></div>
+    </div>
+</div>
+
+<!--/* Category, difficulty and suggested time of a question. */-->
+<div th:fragment="question-head(item)" class="practice-question-head">
+    <span th:replace="~{fragments/badges :: category(${item.categoryName()})}"></span>
+    <span th:replace="~{fragments/badges :: difficulty(${item.difficulty()})}"></span>
+    <span class="question-meta" th:text="#{practice.question.time(${item.timeMinutes()})}">sugerowany czas: 5 min</span>
+</div>
+
+<!--/* Session sidebar (mockup 04): every question with its category and score, "now", "skipped" or waiting. */-->
+<aside th:fragment="sidebar(practice, current)" class="card practice-side practice-sidebar"
+       th:attr="aria-label=#{practice.sidebar.title}">
+    <h2 class="panel-title" th:text="#{practice.sidebar.title}">Postęp sesji</h2>
+    <ol class="session-steps">
+        <li th:each="step : ${practice.questions()}" class="session-step"
+            th:classappend="${step.position() == current} ? 'session-step-current'"
+            th:attrappend="aria-current=${step.position() == current} ? 'step'">
+            <span th:text="${step.position()} + '. ' + ${step.categoryName()}">1. Testowanie</span>
+            <span class="session-step-state" th:switch="${step.status() == null ? 'PENDING' : step.status().name()}">
+                <th:block th:case="'ANSWERED'" th:text="${step.result().score()}">88</th:block>
+                <th:block th:case="'SKIPPED'" th:text="#{practice.status.SKIPPED}">pominięte</th:block>
+                <th:block th:case="*" th:text="${step.position() == current} ? #{practice.sidebar.now} : #{practice.sidebar.waiting}">·</th:block>
+            </span>
+        </li>
+    </ol>
+    <p class="session-average" th:if="${practice.averageScore() != null}">
+        <span th:text="#{practice.sidebar.average}">Średnia dotąd</span>
+        <strong th:text="${practice.averageScore()} + ' / 100'">76 / 100</strong>
+    </p>
+</aside>
+</body>
+</html>

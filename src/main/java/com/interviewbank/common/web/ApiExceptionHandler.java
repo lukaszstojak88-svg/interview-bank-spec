@@ -5,6 +5,7 @@ import com.interviewbank.claude.exception.ClaudeResponseInvalidException;
 import com.interviewbank.claude.exception.ClaudeUnavailableException;
 import com.interviewbank.common.exception.ApplicationException;
 import com.interviewbank.common.exception.ConflictException;
+import com.interviewbank.common.exception.InvalidRequestException;
 import com.interviewbank.common.exception.NotFoundException;
 import com.interviewbank.common.exception.UnprocessableException;
 import java.util.List;
@@ -49,6 +50,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, ex);
     }
 
+    @ExceptionHandler(InvalidRequestException.class)
+    ResponseEntity<Object> invalid(InvalidRequestException ex) {
+        return problem(HttpStatus.BAD_REQUEST, ex);
+    }
+
     @ExceptionHandler(ConflictException.class)
     ResponseEntity<Object> conflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, ex);
@@ -77,6 +83,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                         "field", error instanceof FieldError fe ? fe.getField() : error.getObjectName(),
                         "message", messages.getMessage(error, locale())))
                 .toList();
+        RequestLog.handled(HttpStatus.BAD_REQUEST, "validation " + fields(errors), ex.getClass());
         return validationProblem(errors, headers);
     }
 
@@ -90,6 +97,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                                         ? "" : result.getMethodParameter().getParameterName(),
                                 "message", messages.getMessage(error, locale()))))
                 .toList();
+        RequestLog.handled(HttpStatus.BAD_REQUEST, "validation " + fields(errors), ex.getClass());
         return validationProblem(errors, headers);
     }
 
@@ -105,6 +113,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setDetail(messages.getMessage(
                     "problem.detail." + statusCode.value(), null, problem.getDetail(), locale()));
         }
+        RequestLog.handled(statusCode, "mvc", ex.getClass());
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
     }
 
@@ -116,7 +125,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest().headers(headers).body(problem);
     }
 
+    /** Names of the invalid fields only; the rejected values are never logged (FR-040). */
+    private static List<String> fields(List<Map<String, String>> errors) {
+        return errors.stream().map(error -> error.get("field")).distinct().toList();
+    }
+
     private ResponseEntity<Object> problem(HttpStatus status, ApplicationException ex) {
+        RequestLog.handled(status, ex);
         ProblemDetail problem = ProblemDetail.forStatus(status);
         problem.setTitle(title(status));
         problem.setDetail(message(ex.getMessageKey(), ex.getArgs()));

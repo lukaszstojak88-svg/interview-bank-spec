@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main}, 'practice')}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{practice.question.title(${item.position()}, ${practice.totalQuestions()})} + ' · ' + #{app.title.suffix}">Pytanie 3 z 8</title>
+</head>
+<body>
+<!--/* Mockup 04. The good answer points and red flags are NOT rendered here, not even hidden (FR-025, SC-005). */-->
+<main id="content" class="page practice-layout">
+    <section class="practice-main">
+        <div th:replace="~{practice/fragments :: progress(${practice}, #{practice.question.title(${item.position()}, ${practice.totalQuestions()})})}"></div>
+
+        <div th:replace="~{fragments/flash :: form-messages}"></div>
+
+        <form class="card practice-card" method="post" novalidate data-submit-lock
+              th:action="@{/practice/{id}/q/{n}(id=${practice.id()},n=${item.position()})}">
+            <div th:replace="~{practice/fragments :: question-head(${item})}"></div>
+            <h1 class="practice-question" th:lang="${#strings.toLowerCase(item.language())}" th:text="${item.text()}">
+                Jak zachowa się @Transactional przy wywołaniu metody z tej samej klasy?</h1>
+            <div class="field" th:classappend="${answerError != null} ? 'has-error'">
+                <label for="answerText" th:text="#{practice.answer.label}">Twoja odpowiedź</label>
+                <textarea id="answerText" name="answerText" rows="9" maxlength="4000" required
+                          aria-describedby="answerText-count"
+                          th:attrappend="aria-invalid=${answerError != null} ? 'true',aria-describedby=${answerError != null} ? ' answerText-error'"
+                          th:text="${answerText}"></textarea>
+                <span class="field-hint counter" id="answerText-count" data-counter-for="answerText"
+                      th:attr="data-counter-text=#{practice.answer.counter('{0}', '4000')}"
+                      th:text="#{practice.answer.counter(${'' + answerText.length()}, '4000')}">0 / 4000 znaków</span>
+                <p th:if="${answerError != null}" class="field-error" id="answerText-error" th:text="${answerError}">Błąd</p>
+            </div>
+            <div class="btn-row practice-actions">
+                <button type="submit" class="btn btn-link" th:formaction="@{/practice/{id}/q/{n}/skip(id=${practice.id()},n=${item.position()})}"
+                        formnovalidate th:text="#{practice.skip}">Pomiń pytanie</button>
+                <button type="submit" class="btn btn-primary btn-large" th:attr="data-busy-text=#{practice.busy}"
+                        th:text="#{practice.submit}">Wyślij do oceny</button>
+            </div>
+        </form>
+        <p class="muted" th:text="#{practice.question.note}">Ocena trwa kilka sekund. Kryteria zobaczysz po wysłaniu.</p>
+    </section>
+    <aside th:replace="~{practice/fragments :: sidebar(${practice}, ${item.position()})}"></aside>
+</main>
+</body>
+</html>
